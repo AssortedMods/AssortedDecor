@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:obsidian",
+  "ingredient": {
+    "item": "minecraft:obsidian"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:polished_obsidian"
   }
 }

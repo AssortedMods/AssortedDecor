@@ -14,9 +14,15 @@
     }
   ],
   "key": {
-    "B": "#minecraft:stone_buttons",
-    "I": "#c:ingots/iron",
-    "R": "#c:dusts/redstone"
+    "B": {
+      "tag": "minecraft:stone_buttons"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
   },
   "pattern": [
     "B",
@@ -24,6 +30,7 @@
     "I"
   ],
   "result": {
+    "count": 1,
     "id": "assortedgates:garage_remote"
   }
 }

@@ -1,9 +1,8 @@
 package com.grim3212.assorted.hangeables.gametest;
 
 import net.minecraft.server.level.ServerPlayer;
-import com.grim3212.assorted.hangeables.common.items.NeonSignItem;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.core.component.DataComponents;
@@ -15,6 +14,7 @@ import com.grim3212.assorted.hangeables.common.blocks.blockentity.NeonSignBlockE
 import com.grim3212.assorted.hangeables.common.items.HangeablesItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -65,7 +65,7 @@ final class BlockDecorationTests {
 
         helper.assertBlockPresent(HangeablesBlocks.CALENDAR.get(), hanging);
         helper.assertBlockProperty(hanging, HorizontalDirectionalBlock.FACING, Direction.NORTH);
-        helper.getBlockEntity(hanging, CalendarBlockEntity.class);
+        helper.assertTrue(helper.getBlockEntity(hanging) instanceof CalendarBlockEntity, "the calendar has no calendar block entity");
 
         // Day one is the first day of the first year; a day is 24000 ticks and the year is 365 days.
         helper.assertValueEqual(DateHandler.calculateDate(0L, 0), "1st January, Year 1", "the date on day one");
@@ -91,7 +91,7 @@ final class BlockDecorationTests {
         BlockPos pos = helper.absolutePos(MAIN);
 
         helper.setBlock(MAIN, HangeablesBlocks.NEON_SIGN.get());
-        NeonSignBlockEntity sign = helper.getBlockEntity(MAIN, NeonSignBlockEntity.class);
+        NeonSignBlockEntity sign = neonSign(helper, MAIN);
 
         sign.mode = 2;
         for (int i = 0; i < 4; i++) {
@@ -113,20 +113,28 @@ final class BlockDecorationTests {
     }
 
     /**
-     * Block entity data on a neon sign item applies only for an operator, as for a vanilla sign.
-     * The real placement by a non-operator runs on Fabric only, because NeoForge will not send the
-     * editor packet to a test player; the placement code is common, so that covers both.
+     * Block entity data on a neon sign item applies only for an operator, as for a vanilla sign:
+     * the neon sign block entity is op-only, which vanilla's {@link BlockItem#updateCustomBlockEntityTag}
+     * checks. The real placement by a non-operator runs on Fabric only, because NeoForge will not send
+     * the editor packet to a test player; the placement code is common, so that covers both.
      */
     private static void neonSignItemDataNeedsAnOperator(GameTestHelper helper) {
         CompoundTag data = new CompoundTag();
         data.put("Text1", ComponentSerialization.CODEC.encodeStart(NbtOps.INSTANCE, Component.literal("from an item")).getOrThrow());
         ItemStack sign = new ItemStack(HangeablesItems.NEON_SIGN.get());
-        sign.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.<BlockEntityType<?>>of(HangeablesBlockEntityTypes.NEON_SIGN.get(), data));
+        BlockItem.setBlockEntityData(sign, HangeablesBlockEntityTypes.NEON_SIGN.get(), data);
+
+        helper.setBlock(MAIN, HangeablesBlocks.NEON_SIGN.get());
+        NeonSignBlockEntity target = neonSign(helper, MAIN);
+        helper.assertTrue(target.onlyOpCanSetNbt(), "neon sign data on an item can be applied by anyone");
 
         Player mock = helper.makeMockPlayer(GameType.CREATIVE);
         helper.assertFalse(mock.canUseGameMasterBlocks(), "the test player is an operator, so the check is not exercised");
-        helper.assertFalse(NeonSignItem.mayApplyBlockEntityData(mock, sign), "a non-operator may apply neon sign data from an item");
-        helper.assertTrue(NeonSignItem.mayApplyBlockEntityData(mock, new ItemStack(HangeablesItems.NEON_SIGN.get())), "a neon sign item with no data counts as op-only");
+        helper.assertFalse(BlockItem.updateCustomBlockEntityTag(helper.getLevel(), mock, helper.absolutePos(MAIN), sign), "a non-operator applied neon sign data from an item");
+        helper.assertTrue(target.getText(0).getString().isEmpty(), "a non-operator set neon sign text from an item: " + target.getText(0).getString());
+        // The data itself is good: loaded without the operator check, it sets the line.
+        helper.assertTrue(sign.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).loadInto(target, helper.getLevel().registryAccess()), "the neon sign data on the item does not load");
+        helper.assertValueEqual(target.getText(0).getString(), "from an item", "the neon sign line loaded from the item's data");
 
         if (!onNeoForge()) {
             BlockPos floor = new BlockPos(4, 1, 4);
@@ -135,9 +143,17 @@ final class BlockDecorationTests {
             helper.assertFalse(player.canUseGameMasterBlocks(), "the test player is an operator, so the check is not exercised");
             rightClick(player, helper.getLevel(), sign, helper.absolutePos(floor));
 
-            NeonSignBlockEntity placed = helper.getBlockEntity(floor.above(), NeonSignBlockEntity.class);
+            NeonSignBlockEntity placed = neonSign(helper, floor.above());
             helper.assertTrue(placed.getText(0).getString().isEmpty(), "a non-operator set neon sign text from an item: " + placed.getText(0).getString());
         }
         helper.succeed();
+    }
+
+    private static NeonSignBlockEntity neonSign(GameTestHelper helper, BlockPos pos) {
+        BlockEntity blockEntity = helper.getBlockEntity(pos);
+        if (blockEntity instanceof NeonSignBlockEntity sign) {
+            return sign;
+        }
+        throw new GameTestAssertException("no neon sign block entity at " + pos + ", found " + blockEntity);
     }
 }

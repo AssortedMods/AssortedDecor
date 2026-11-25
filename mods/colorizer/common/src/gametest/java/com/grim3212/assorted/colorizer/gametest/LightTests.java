@@ -56,7 +56,7 @@ final class LightTests {
 
         helper.setBlock(cubeRel, ColorizerBlocks.COLORIZER.get());
         helper.setBlock(stairsRel, ColorizerBlocks.COLORIZER_STAIRS.get());
-        helper.runBeforeTestEnd(() -> {
+        whenTestEnds(helper, () -> {
             helper.setBlock(cubeRel, Blocks.AIR);
             helper.setBlock(stairsRel, Blocks.AIR);
         });
@@ -100,7 +100,7 @@ final class LightTests {
 
         walls.forEach(wall -> helper.setBlock(wall, Blocks.STONE));
         helper.setBlock(colorizerRel, ColorizerBlocks.COLORIZER.get());
-        helper.runBeforeTestEnd(() -> {
+        whenTestEnds(helper, () -> {
             walls.forEach(wall -> helper.setBlock(wall, Blocks.AIR));
             helper.setBlock(colorizerRel, Blocks.AIR);
         });
@@ -144,7 +144,7 @@ final class LightTests {
         walls.forEach(wall -> helper.setBlock(wall, Blocks.STONE));
         helper.setBlock(colorizerRel, ColorizerBlocks.COLORIZER.get());
         helper.setBlock(glowstoneRel, Blocks.GLOWSTONE);
-        helper.runBeforeTestEnd(() -> {
+        whenTestEnds(helper, () -> {
             walls.forEach(wall -> helper.setBlock(wall, Blocks.AIR));
             helper.setBlock(colorizerRel, Blocks.AIR);
             helper.setBlock(glowstoneRel, Blocks.AIR);
@@ -197,7 +197,7 @@ final class LightTests {
 
         helper.setBlock(colorizerRel, ColorizerBlocks.COLORIZER.get());
         helper.setBlock(stairsRel, ColorizerBlocks.COLORIZER_STAIRS.get());
-        helper.runBeforeTestEnd(() -> {
+        whenTestEnds(helper, () -> {
             helper.setBlock(colorizerRel, Blocks.AIR);
             helper.setBlock(stairsRel, Blocks.AIR);
             helper.setBlock(referenceRel, Blocks.AIR);
@@ -207,7 +207,7 @@ final class LightTests {
         IColorizer stairs = ColorizerBlocks.COLORIZER_STAIRS.get();
         BlockState colorizerState = level.getBlockState(colorizerPos);
         BlockState stairsState = level.getBlockState(stairsPos);
-        helper.assertValueEqual(colorizer.getLightDampening(colorizerState, level, colorizerPos), colorizerState.getLightDampening(),
+        helper.assertValueEqual(colorizer.getLightDampening(colorizerState, level, colorizerPos), colorizerState.getLightBlock(level, colorizerPos),
                 "an empty colorizer's light dampening, which should still be its own");
 
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
@@ -225,11 +225,11 @@ final class LightTests {
             // Re-read: a colorizer may carry the answer in its block state, which filling replaces.
             BlockState filledColorizer = level.getBlockState(colorizerPos);
             BlockState filledStairs = level.getBlockState(stairsPos);
-            helper.assertValueEqual(colorizer.getLightDampening(filledColorizer, level, colorizerPos), stored.getLightDampening(),
+            helper.assertValueEqual(colorizer.getLightDampening(filledColorizer, level, colorizerPos), stored.getLightBlock(level, referencePos),
                     "a " + name + " filled colorizer's light dampening, against the real block's");
-            helper.assertValueEqual(filledColorizer.getLightDampening(), stored.getLightDampening(),
+            helper.assertValueEqual(filledColorizer.getLightBlock(level, colorizerPos), stored.getLightBlock(level, referencePos),
                     "a " + name + " filled colorizer's baked light dampening, which is what the light engines read");
-            helper.assertValueEqual(stairs.getLightDampening(filledStairs, level, stairsPos), stairsState.getLightDampening(),
+            helper.assertValueEqual(stairs.getLightDampening(filledStairs, level, stairsPos), stairsState.getLightBlock(level, stairsPos),
                     "a " + name + " filled colorizer stairs' light dampening, which should still be its own");
             helper.assertValueEqual(Services.LEVEL_PROPERTIES.propagatesSkylightDown(level, colorizerPos),
                     Services.LEVEL_PROPERTIES.propagatesSkylightDown(level, referencePos),
@@ -259,10 +259,10 @@ final class LightTests {
         helper.setBlock(MAIN, ColorizerBlocks.COLORIZER_FIREPLACE.get());
         helper.assertValueEqual(lightEmission(helper, MAIN), 0, "an unlit fireplace claimed to emit light");
 
-        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        ServerPlayer player = survivalPlayer(helper);
         ItemStack flintAndSteel = new ItemStack(Items.FLINT_AND_STEEL);
         player.setItemInHand(InteractionHand.MAIN_HAND, flintAndSteel);
-        helper.runBeforeTestEnd(() -> helper.setBlock(MAIN, Blocks.AIR));
+        whenTestEnds(helper, () -> helper.setBlock(MAIN, Blocks.AIR));
 
         helper.startSequence()
                 .thenExecute(() -> rightClick(player, level, flintAndSteel, pos))

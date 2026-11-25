@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,14 +14,19 @@
     }
   ],
   "key": {
-    "#": "#minecraft:planks",
-    "I": "#c:ingots/iron"
+    "#": {
+      "tag": "minecraft:planks"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
   },
   "pattern": [
     " I ",
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:lumber_mill"
   }
 }

@@ -5,11 +5,8 @@ import com.grim3212.assorted.roads.common.items.RoadsItems;
 import com.grim3212.assorted.lib.data.LibItemTagProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.TagAppender;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -21,7 +18,7 @@ import java.util.function.Function;
 public class RoadsItemTagProvider extends LibItemTagProvider {
 
     // Named by id, so the tag stays empty and harmless without Assorted Paint installed.
-    private static final ResourceKey<Item> WHITE_PAINT_ROLLER = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("assortedpaint", "paint_roller_white"));
+    private static final ResourceLocation WHITE_PAINT_ROLLER = ResourceLocation.fromNamespaceAndPath("assortedpaint", "paint_roller_white");
 
     public RoadsItemTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup, CompletableFuture<TagLookup<Block>> blockTags) {
         super(output, lookup, blockTags);
@@ -29,7 +26,7 @@ public class RoadsItemTagProvider extends LibItemTagProvider {
 
     @Override
     public void addCommonTags(Function<TagKey<Item>, TagAppender<Item>> appender, BiConsumer<TagKey<Block>, TagKey<Item>> copier) {
-        // See RoadsBlockTagProvider: TagAppender only accepts ResourceKeys now.
+        // See RoadsBlockTagProvider: the appender takes ResourceKeys.
         Function<TagKey<Item>, ItemTagger> tagger = (tag) -> new ItemTagger(appender.apply(tag));
 
         tagger.apply(RoadsTags.Items.TAR).add(RoadsItems.TARBALL.get());

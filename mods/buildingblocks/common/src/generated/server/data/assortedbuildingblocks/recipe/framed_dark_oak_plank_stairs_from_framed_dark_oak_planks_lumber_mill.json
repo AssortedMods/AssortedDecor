@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:framed_dark_oak_planks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:framed_dark_oak_planks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:framed_dark_oak_plank_stairs"
   }
 }

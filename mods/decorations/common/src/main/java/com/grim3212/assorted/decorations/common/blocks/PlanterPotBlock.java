@@ -1,7 +1,6 @@
 package com.grim3212.assorted.decorations.common.blocks;
 
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelAccessor;
 import com.grim3212.assorted.decorations.api.DecorationsTags;
 import com.grim3212.assorted.lib.core.block.IPlantSustainable;
 import net.minecraft.core.BlockPos;
@@ -10,9 +9,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
@@ -21,8 +20,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.redstone.Orientation;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -69,7 +66,7 @@ public class PlanterPotBlock extends Block implements IPlantSustainable {
                 }
                 break;
             case 1:
-                if (plant instanceof DryVegetationBlock || plant instanceof CactusBlock || plant instanceof BambooStalkBlock) {
+                if (plant instanceof DeadBushBlock || plant instanceof CactusBlock || plant instanceof BambooStalkBlock) {
                     return true;
                 }
                 // Plants that take up the full block space aren't allowed with a stool
@@ -108,15 +105,23 @@ public class PlanterPotBlock extends Block implements IPlantSustainable {
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @Nullable Orientation orientation, boolean movedByPiston) {
+    protected void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean movedByPiston) {
         worldIn.scheduleTick(pos, this, 10);
     }
 
     @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(DOWN, this.isStool(context.getLevel(), context.getClickedPos()));
+    }
+
+    /**
+     * From {@link #DOWN}, which follows the stool below, never from the world: a dynamic shape is
+     * asked for again on every light update, and the light engine runs on its own thread, where a
+     * world read blocks on the server thread and hangs the server as it stops.
+     */
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter worldIn, BlockPos pos, CollisionContext ctx) {
-        if (isStool(worldIn, pos))
-            return POT_STOOL;
-        return Shapes.block();
+        return state.getValue(DOWN) ? POT_STOOL : Shapes.block();
     }
 
     @Override
@@ -146,8 +151,7 @@ public class PlanterPotBlock extends Block implements IPlantSustainable {
     }
 
     @Override
-    protected BlockState updateShape(BlockState stateIn, LevelReader worldIn, ScheduledTickAccess ticks, BlockPos currentPos,
-            Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
+    protected BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos) {
         return stateIn.setValue(DOWN, this.isStool(worldIn, currentPos));
     }
 }

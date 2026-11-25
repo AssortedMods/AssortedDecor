@@ -34,20 +34,23 @@ import java.util.function.Supplier;
  */
 public interface IColorizer extends IBlockExtraProperties, IBlockSoundType, IBlockLightEmission, IBlockLightDampening, IBlockCanHarvest, IBlockLandingEffects, IBlockRunningEffects, IBlockEffectSupplier {
 
-    /** A colorizer's own dampening. The full cubes override this to take their stored block's. */
+    /** A colorizer's own dampening. The full cubes carry their stored block's in their state. */
     @Override
     default int getLightDampening(BlockState state, BlockGetter blockGetter, BlockPos pos) {
-        return state.getLightDampening();
+        return state.getLightBlock(blockGetter, pos);
     }
 
     /**
-     * Every shape lets skylight through when its stored block would, which is what the library
-     * reports for it; the light engines themselves decide from {@link #getLightDampening}.
+     * Whether skylight passes down through a colorizer at {@code pos}: as its stored block would,
+     * else as the shape itself does ({@code own}). Each colorizer class answers vanilla's
+     * {@code BlockBehaviour#propagatesSkylightDown} through this. A colorizer has a dynamic shape, so
+     * 1.21.1 asks that method at the block's real position rather than baking it into the block state,
+     * and both the light engines and {@link IBlockLightDampening#skylightPassesDown}, which asks the
+     * block state, see the stored block's answer.
      */
-    @Override
-    default boolean propagatesSkylightDown(BlockState state, BlockGetter blockGetter, BlockPos pos) {
+    default boolean storedPropagatesSkylightDown(BlockGetter blockGetter, BlockPos pos, boolean own) {
         final BlockState stored = getStoredState(blockGetter, pos);
-        return stored.isAir() ? state.propagatesSkylightDown() : stored.propagatesSkylightDown();
+        return stored.isAir() ? own : stored.propagatesSkylightDown(blockGetter, pos);
     }
 
     default boolean clearColorizer(Level worldIn, BlockPos pos, Player player, InteractionHand hand) {
@@ -115,6 +118,9 @@ public interface IColorizer extends IBlockExtraProperties, IBlockSoundType, IBlo
      * node, from their own thread. A class that extends {@code ExtraPropertyBlock} inherits its
      * implementation instead and delegates here itself.
      */
+    // NeoForge deprecates BlockState#getLightEmission() for its level-aware overload, which only exists
+    // in its patched jar; common builds against vanilla.
+    @SuppressWarnings("deprecation")
     @Override
     default int getLightEmission(BlockState state, BlockGetter world, BlockPos pos) {
         final BlockState stored = getStoredState(world, pos);

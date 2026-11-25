@@ -127,6 +127,7 @@
       ]
     }
   ],
+  "render_type": "minecraft:translucent",
   "textures": {
     "all": "assorteddisplays:block/wooden_display_case",
     "particle": "assorteddisplays:block/wooden_display_case",

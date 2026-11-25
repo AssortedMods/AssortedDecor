@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:calcite_tiles",
+  "ingredient": {
+    "item": "assortedbuildingblocks:calcite_tiles"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:calcite_tile_wall"
   }
 }

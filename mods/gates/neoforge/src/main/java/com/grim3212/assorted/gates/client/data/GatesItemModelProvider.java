@@ -2,23 +2,17 @@ package com.grim3212.assorted.gates.client.data;
 
 import com.grim3212.assorted.gates.Constants;
 import com.grim3212.assorted.gates.common.items.GatesItems;
-import net.minecraft.client.data.models.BlockModelGenerators;
-import net.minecraft.client.data.models.ItemModelGenerators;
-import net.minecraft.client.data.models.ModelProvider;
-import net.minecraft.client.data.models.model.ModelTemplates;
-import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
-
-import java.util.stream.Stream;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 /** Item models for everything but block items, which {@link GatesBlockstateProvider} models. */
-public class GatesItemModelProvider extends ModelProvider {
+public class GatesItemModelProvider extends ItemModelProvider {
 
-    public GatesItemModelProvider(PackOutput output) {
-        super(output, Constants.MOD_ID);
+    public GatesItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+        super(output, Constants.MOD_ID, existingFileHelper);
     }
 
     @Override
@@ -27,20 +21,16 @@ public class GatesItemModelProvider extends ModelProvider {
     }
 
     @Override
-    protected Stream<? extends Holder<Block>> getKnownBlocks() {
-        return Stream.empty();
+    protected void registerModels() {
+        this.basicItem(GatesItems.GATE_GRATING.get());
+        this.basicItem(GatesItems.GARAGE_PANEL.get());
+        this.handheld(GatesItems.GATE_TRUMPET.get());
+        this.basicItem(GatesItems.GARAGE_REMOTE.get());
     }
 
-    @Override
-    protected Stream<? extends Holder<Item>> getKnownItems() {
-        return super.getKnownItems().filter(holder -> !(holder.value() instanceof BlockItem));
-    }
-
-    @Override
-    protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        itemModels.generateFlatItem(GatesItems.GATE_GRATING.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(GatesItems.GARAGE_PANEL.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(GatesItems.GATE_TRUMPET.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
-        itemModels.generateFlatItem(GatesItems.GARAGE_REMOTE.get(), ModelTemplates.FLAT_ITEM);
+    /** Held like a tool, with its texture at item/<id>. */
+    private void handheld(Item item) {
+        String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+        this.withExistingParent(name, "item/handheld").texture("layer0", modLoc("item/" + name));
     }
 }

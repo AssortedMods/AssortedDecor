@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:gold_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:gold_bricks"
+  },
   "result": {
     "count": 2,
     "id": "assortedbuildingblocks:gold_brick_slab"

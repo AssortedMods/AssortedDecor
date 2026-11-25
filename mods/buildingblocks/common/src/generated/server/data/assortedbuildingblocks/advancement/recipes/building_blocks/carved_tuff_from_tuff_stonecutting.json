@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:carved_tuff_from_tuff_stonecutting"
+        "recipe": "assortedbuildingblocks:carved_tuff_from_tuff_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

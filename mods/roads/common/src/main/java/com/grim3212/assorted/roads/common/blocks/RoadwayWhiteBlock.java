@@ -3,7 +3,7 @@ package com.grim3212.assorted.roads.common.blocks;
 import com.grim3212.assorted.roads.api.RoadsTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -29,13 +29,13 @@ public class RoadwayWhiteBlock extends RoadwayColorBlock {
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected ItemInteractionResult useItemOn(ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!player.getAbilities().mayBuild) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         } else {
             if (itemStack.is(RoadsTags.Items.ROAD_LINE_PAINTERS)) {
                 level.setBlock(pos, state.cycle(TYPE), 3);
-                return InteractionResult.SUCCESS;
+                return ItemInteractionResult.sidedSuccess(level.isClientSide());
             }
             return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
         }

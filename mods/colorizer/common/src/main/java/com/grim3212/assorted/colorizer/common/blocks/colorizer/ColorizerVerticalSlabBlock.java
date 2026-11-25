@@ -1,10 +1,11 @@
 package com.grim3212.assorted.colorizer.common.blocks.colorizer;
 
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.util.RandomSource;
 import com.grim3212.assorted.colorizer.api.util.VerticalSlabType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.tags.FluidTags;
@@ -124,18 +125,17 @@ public class ColorizerVerticalSlabBlock extends ColorizerBlock implements Simple
     }
 
     @Override
-    public boolean canPlaceLiquid(@Nullable LivingEntity user, BlockGetter worldIn, BlockPos pos, BlockState state, Fluid fluidIn) {
+    public boolean canPlaceLiquid(@Nullable Player user, BlockGetter worldIn, BlockPos pos, BlockState state, Fluid fluidIn) {
         return state.getValue(TYPE) != VerticalSlabType.DOUBLE ? SimpleWaterloggedBlock.super.canPlaceLiquid(user, worldIn, pos, state, fluidIn) : false;
     }
 
     @Override
-    protected BlockState updateShape(BlockState stateIn, LevelReader worldIn, ScheduledTickAccess ticks, BlockPos currentPos,
-            Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
+    protected BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos) {
         if (stateIn.getValue(WATERLOGGED)) {
-            ticks.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(worldIn));
+            worldIn.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(worldIn));
         }
 
-        return super.updateShape(stateIn, worldIn, ticks, currentPos, facing, facingPos, facingState, random);
+        return super.updateShape(stateIn, facing, facingState, worldIn, currentPos, facingPos);
     }
 
     @Override

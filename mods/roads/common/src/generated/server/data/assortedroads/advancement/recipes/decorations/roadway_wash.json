@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedroads:roadway_wash"
+        "recipe": "assortedroads:roadway_wash"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

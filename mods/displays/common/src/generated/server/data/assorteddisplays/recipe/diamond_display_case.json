@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,8 +14,12 @@
     }
   ],
   "key": {
-    "F": "#c:gems/diamond",
-    "G": "#c:glass_blocks"
+    "F": {
+      "tag": "c:gems/diamond"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    }
   },
   "pattern": [
     "GGG",
@@ -22,6 +27,7 @@
     "GFG"
   ],
   "result": {
+    "count": 1,
     "id": "assorteddisplays:diamond_display_case"
   }
 }

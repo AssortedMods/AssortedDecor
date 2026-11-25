@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:lapis_block",
+  "ingredient": {
+    "item": "minecraft:lapis_block"
+  },
   "result": {
     "count": 2,
     "id": "assortedbuildingblocks:lapis_tile_slab"

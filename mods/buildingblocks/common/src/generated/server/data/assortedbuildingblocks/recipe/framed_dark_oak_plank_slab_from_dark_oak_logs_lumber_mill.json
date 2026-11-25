@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "#minecraft:dark_oak_logs",
+  "ingredient": {
+    "tag": "minecraft:dark_oak_logs"
+  },
   "result": {
     "count": 8,
     "id": "assortedbuildingblocks:framed_dark_oak_plank_slab"

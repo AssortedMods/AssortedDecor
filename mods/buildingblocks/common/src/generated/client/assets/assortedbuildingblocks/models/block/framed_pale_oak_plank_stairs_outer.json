@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/outer_stairs",
-  "textures": {
-    "bottom": "assortedbuildingblocks:block/building/framed_pale_oak_planks",
-    "side": "assortedbuildingblocks:block/building/framed_pale_oak_planks",
-    "top": "assortedbuildingblocks:block/building/framed_pale_oak_planks"
-  }
-}

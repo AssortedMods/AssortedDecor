@@ -11,8 +11,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -139,7 +139,7 @@ final class PaintTests {
 
     /** A roller dyes a sheep the same way a dye would, and wears by one for it. */
     private static void paintRollerDyesASheep(GameTestHelper helper) {
-        Sheep sheep = helper.spawn(EntityTypes.SHEEP, MAIN);
+        Sheep sheep = helper.spawn(EntityType.SHEEP, MAIN);
         sheep.setColor(DyeColor.WHITE);
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -175,12 +175,12 @@ final class PaintTests {
         ItemStack roller = new ItemStack(PaintItems.PAINT_ROLLER_COLORS.get(DyeColor.BLUE).get());
         for (Block white : List.of(DyeHelper.WOOL_BY_DYE.get(DyeColor.WHITE), DyeHelper.CARPET_BY_DYE.get(DyeColor.WHITE))) {
             CraftingInput input = CraftingInput.of(2, 1, List.of(roller.copy(), new ItemStack(white)));
-            Optional<RecipeHolder<CraftingRecipe>> found = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
+            Optional<RecipeHolder<CraftingRecipe>> found = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
             helper.assertTrue(found.isPresent(), "no recipe dyes " + BuiltInRegistries.BLOCK.getKey(white) + " with a roller");
 
             CraftingRecipe recipe = found.get().value();
             Block expected = white == DyeHelper.WOOL_BY_DYE.get(DyeColor.WHITE) ? DyeHelper.WOOL_BY_DYE.get(DyeColor.BLUE) : DyeHelper.CARPET_BY_DYE.get(DyeColor.BLUE);
-            helper.assertTrue(recipe.assemble(input).is(expected.asItem()), BuiltInRegistries.BLOCK.getKey(white) + " did not come out blue");
+            helper.assertTrue(recipe.assemble(input, helper.getLevel().registryAccess()).is(expected.asItem()), BuiltInRegistries.BLOCK.getKey(white) + " did not come out blue");
 
             NonNullList<ItemStack> remaining = recipe.getRemainingItems(input);
             helper.assertTrue(remaining.get(0).getItem() == roller.getItem(), "the roller was not handed back");

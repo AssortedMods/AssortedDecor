@@ -1,7 +1,6 @@
 package com.grim3212.assorted.buildingblocks.common.crafting;
 
 import com.grim3212.assorted.buildingblocks.Constants;
-import com.grim3212.assorted.lib.crafting.SyncedRecipes;
 import com.grim3212.assorted.lib.registry.IRegistryObject;
 import com.grim3212.assorted.lib.registry.RegistryProvider;
 import net.minecraft.core.registries.Registries;
@@ -28,8 +27,6 @@ public final class BuildingBlocksRecipeTypes {
     private BuildingBlocksRecipeTypes() {
     }
 
-    /** The lumber mill lists its recipes on the client, where 26.2 keeps no recipe manager. */
     public static void init() {
-        SyncedRecipes.require(LUMBER_MILL::get, LumberMillRecipe.SERIALIZER);
     }
 }

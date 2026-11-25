@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:diorite_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:diorite_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:diorite_brick_stairs"
   }
 }

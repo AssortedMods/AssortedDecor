@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:meat_block"
+        "recipe": "assortedbuildingblocks:meat_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:polished_granite",
+  "ingredient": {
+    "item": "minecraft:polished_granite"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:granite_brick_wall"
   }
 }

@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "#minecraft:birch_logs",
+  "ingredient": {
+    "tag": "minecraft:birch_logs"
+  },
   "result": {
     "count": 8,
     "id": "minecraft:stick"

@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:checkered_stone",
+  "ingredient": {
+    "item": "assortedbuildingblocks:checkered_stone"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:checkered_stone_stairs"
   }
 }

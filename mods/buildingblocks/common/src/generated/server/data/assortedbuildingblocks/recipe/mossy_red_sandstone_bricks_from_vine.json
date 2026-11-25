@@ -14,10 +14,15 @@
     }
   ],
   "ingredients": [
-    "assortedbuildingblocks:red_sandstone_bricks",
-    "minecraft:vine"
+    {
+      "item": "assortedbuildingblocks:red_sandstone_bricks"
+    },
+    {
+      "item": "minecraft:vine"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_red_sandstone_bricks"
   }
 }

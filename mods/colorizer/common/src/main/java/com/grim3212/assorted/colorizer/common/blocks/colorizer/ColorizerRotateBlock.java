@@ -1,7 +1,7 @@
 package com.grim3212.assorted.colorizer.common.blocks.colorizer;
 
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.util.RandomSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -49,19 +49,20 @@ public abstract class ColorizerRotateBlock extends ColorizerBlock implements Sim
 		return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
 	}
 
+	// NeoForge deprecates BlockState#rotate(Rotation) for an overload taking a level and position, which only exists in its patched jar; mirror is handed neither.
+	@SuppressWarnings("deprecation")
 	@Override
 	public BlockState mirror(BlockState state, Mirror mirrorIn) {
 		return state.rotate(mirrorIn.getRotation(state.getValue(FACING)));
 	}
 
 	@Override
-	protected BlockState updateShape(BlockState stateIn, LevelReader worldIn, ScheduledTickAccess ticks, BlockPos currentPos,
-            Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
+	protected BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos) {
 		if (stateIn.getValue(WATERLOGGED)) {
-			ticks.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(worldIn));
+			worldIn.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(worldIn));
 		}
 
-		return facing.getAxis().isHorizontal() ? stateIn : super.updateShape(stateIn, worldIn, ticks, currentPos, facing, facingPos, facingState, random);
+		return facing.getAxis().isHorizontal() ? stateIn : super.updateShape(stateIn, facing, facingState, worldIn, currentPos, facingPos);
 	}
 
 	@Override

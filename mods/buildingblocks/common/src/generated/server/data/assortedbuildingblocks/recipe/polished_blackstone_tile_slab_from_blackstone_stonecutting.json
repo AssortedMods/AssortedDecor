@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:blackstone",
+  "ingredient": {
+    "item": "minecraft:blackstone"
+  },
   "result": {
     "count": 2,
     "id": "assortedbuildingblocks:polished_blackstone_tile_slab"

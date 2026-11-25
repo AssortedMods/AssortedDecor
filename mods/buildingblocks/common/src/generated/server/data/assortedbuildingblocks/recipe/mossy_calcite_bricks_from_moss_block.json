@@ -14,10 +14,15 @@
     }
   ],
   "ingredients": [
-    "assortedbuildingblocks:calcite_bricks",
-    "minecraft:moss_block"
+    {
+      "item": "assortedbuildingblocks:calcite_bricks"
+    },
+    {
+      "item": "minecraft:moss_block"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_calcite_bricks"
   }
 }

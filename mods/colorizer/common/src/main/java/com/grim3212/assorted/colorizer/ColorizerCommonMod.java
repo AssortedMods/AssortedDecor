@@ -9,7 +9,7 @@ import com.grim3212.assorted.colorizer.common.items.ColorizerItems;
 import com.grim3212.assorted.colorizer.config.ColorizerCommonConfig;
 import com.grim3212.assorted.lib.family.Families;
 import com.grim3212.assorted.lib.migration.MovedIds;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class ColorizerCommonMod {
 
@@ -18,7 +18,7 @@ public class ColorizerCommonMod {
     public static void init() {
         Constants.LOG.info(Constants.MOD_NAME + " starting up...");
         Families.join(Constants.MOD_ID, Constants.FAMILY_ID)
-                .icon(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "colorizer"), 80)
+                .icon(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "colorizer"), 80)
                 .manualOrder(60);
 
         ColorizerDataComponents.init();

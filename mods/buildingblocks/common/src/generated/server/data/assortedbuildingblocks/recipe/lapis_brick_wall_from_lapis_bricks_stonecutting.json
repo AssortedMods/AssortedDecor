@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:lapis_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:lapis_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:lapis_brick_wall"
   }
 }

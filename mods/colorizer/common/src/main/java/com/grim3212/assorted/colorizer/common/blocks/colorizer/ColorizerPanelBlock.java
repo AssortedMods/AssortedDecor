@@ -5,6 +5,7 @@ import com.grim3212.assorted.colorizer.common.blocks.blockentity.ColorizerBlockE
 import com.grim3212.assorted.colorizer.common.blocks.building.PanelBlock;
 import com.grim3212.assorted.lib.core.block.effects.ServerEffectUtils;
 import com.grim3212.assorted.lib.util.NBTHelper;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.NbtUtils;
@@ -26,8 +27,15 @@ import org.jetbrains.annotations.Nullable;
 /** A panel that takes on the look of the block stored in it, on every face it lines. */
 public class ColorizerPanelBlock extends PanelBlock implements IColorizer, EntityBlock {
 
+    public static final MapCodec<ColorizerPanelBlock> CODEC = simpleCodec(ColorizerPanelBlock::new);
+
     public ColorizerPanelBlock(Properties props) {
         super(props);
+    }
+
+    @Override
+    protected MapCodec<? extends PanelBlock> codec() {
+        return CODEC;
     }
 
     /// ===============================================
@@ -39,11 +47,20 @@ public class ColorizerPanelBlock extends PanelBlock implements IColorizer, Entit
         return !stored.isAir() ? stored.getVisualShape(reader, pos, context) : super.getVisualShape(state, reader, pos, context);
     }
 
+    // NeoForge deprecates this in favour of its IBlockExtension overload, which defaults to calling
+    // it, so overriding this one is what answers pick block on both loaders.
+    @SuppressWarnings("deprecation")
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         ItemStack itemstack = new ItemStack(this);
         NBTHelper.putTag(itemstack, "stored_state", NbtUtils.writeBlockState(Blocks.AIR.defaultBlockState()));
         return itemstack;
+    }
+
+    /** Public, as {@link IColorizer} declares it; see {@link IColorizer#storedPropagatesSkylightDown}. */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return this.storedPropagatesSkylightDown(level, pos, super.propagatesSkylightDown(state, level, pos));
     }
 
     @Override
@@ -56,6 +73,8 @@ public class ColorizerPanelBlock extends PanelBlock implements IColorizer, Entit
         return this.getStoredState(levelReader, pos) != Blocks.AIR.defaultBlockState() ? this.getStoredState(levelReader, pos).getBlock().getFriction() : state.getBlock().getFriction();
     }
 
+    // NeoForge deprecates BlockState#getSoundType() for its level-aware overload, which only exists in its patched jar; common builds against vanilla, so this is the only accessor.
+    @SuppressWarnings("deprecation")
     @Override
     public SoundType getSoundType(BlockState state, LevelReader levelReader, BlockPos pos, @Nullable Entity entity) {
         return this.getStoredState(levelReader, pos) != Blocks.AIR.defaultBlockState() ? this.getStoredState(levelReader, pos).getSoundType() : state.getSoundType();
@@ -68,10 +87,14 @@ public class ColorizerPanelBlock extends PanelBlock implements IColorizer, Entit
 
     @Override
     public boolean canHarvestBlock(BlockState state, BlockGetter blockGetter, BlockPos pos, Player player) {
-        return player.hasCorrectToolForDrops(state);
+        // What Player#hasCorrectToolForDrops(BlockState) does; NeoForge deprecates that for a position
+        // sensitive overload which only exists in its patched jar.
+        return !state.requiresCorrectToolForDrops() || player.getMainHandItem().isCorrectToolForDrops(state);
     }
 
 
+    // NeoForge deprecates Block#getExplosionResistance() for its level-aware overload, which only exists in its patched jar; common builds against vanilla, so this is the only accessor.
+    @SuppressWarnings("deprecation")
     @Override
     public float getExplosionResistance(BlockState state, BlockGetter blockGetter, BlockPos position, Explosion explosion) {
         return super.getExplosionResistance();

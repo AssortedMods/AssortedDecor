@@ -2,23 +2,15 @@ package com.grim3212.assorted.hangeables.client.data;
 
 import com.grim3212.assorted.hangeables.Constants;
 import com.grim3212.assorted.hangeables.common.items.HangeablesItems;
-import net.minecraft.client.data.models.BlockModelGenerators;
-import net.minecraft.client.data.models.ItemModelGenerators;
-import net.minecraft.client.data.models.ModelProvider;
-import net.minecraft.client.data.models.model.ModelTemplates;
-import net.minecraft.core.Holder;
 import net.minecraft.data.PackOutput;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
-
-import java.util.stream.Stream;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 /** Item models for everything but block items, which {@link HangeablesBlockstateProvider} models. */
-public class HangeablesItemModelProvider extends ModelProvider {
+public class HangeablesItemModelProvider extends ItemModelProvider {
 
-    public HangeablesItemModelProvider(PackOutput output) {
-        super(output, Constants.MOD_ID);
+    public HangeablesItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+        super(output, Constants.MOD_ID, existingFileHelper);
     }
 
     @Override
@@ -27,21 +19,11 @@ public class HangeablesItemModelProvider extends ModelProvider {
     }
 
     @Override
-    protected Stream<? extends Holder<Block>> getKnownBlocks() {
-        return Stream.empty();
-    }
-
-    @Override
-    protected Stream<? extends Holder<Item>> getKnownItems() {
-        return super.getKnownItems().filter(holder -> !(holder.value() instanceof BlockItem));
-    }
-
-    @Override
-    protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        // HangeablesItems.NEON_SIGN is a BlockItem, so it belongs to HangeablesBlockstateProvider;
-        // listing it here too would write items/neon_sign.json twice.
-        itemModels.generateFlatItem(HangeablesItems.WALLPAPER.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(HangeablesItems.WOOD_FRAME.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(HangeablesItems.IRON_FRAME.get(), ModelTemplates.FLAT_ITEM);
+    protected void registerModels() {
+        // HangeablesItems.NEON_SIGN is a block item, so it belongs to HangeablesBlockstateProvider;
+        // listing it here too would write models/item/neon_sign.json twice.
+        this.basicItem(HangeablesItems.WALLPAPER.get());
+        this.basicItem(HangeablesItems.WOOD_FRAME.get());
+        this.basicItem(HangeablesItems.IRON_FRAME.get());
     }
 }

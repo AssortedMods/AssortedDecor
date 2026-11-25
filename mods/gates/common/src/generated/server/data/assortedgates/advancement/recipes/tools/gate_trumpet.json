@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedgates:gate_trumpet"
+        "recipe": "assortedgates:gate_trumpet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

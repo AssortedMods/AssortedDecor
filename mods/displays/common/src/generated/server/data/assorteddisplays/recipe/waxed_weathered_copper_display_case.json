@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -14,10 +15,15 @@
   ],
   "group": "waxed_copper_display_case",
   "ingredients": [
-    "assorteddisplays:weathered_copper_display_case",
-    "minecraft:honeycomb"
+    {
+      "item": "assorteddisplays:weathered_copper_display_case"
+    },
+    {
+      "item": "minecraft:honeycomb"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assorteddisplays:waxed_weathered_copper_display_case"
   }
 }

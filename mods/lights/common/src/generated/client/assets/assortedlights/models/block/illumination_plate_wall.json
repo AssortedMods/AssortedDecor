@@ -49,6 +49,7 @@
       ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "assortedlights:block/illumination_plate",
     "texture": "assortedlights:block/illumination_plate"

@@ -14,10 +14,15 @@
     }
   ],
   "ingredients": [
-    "assortedbuildingblocks:granite_bricks",
-    "minecraft:vine"
+    {
+      "item": "assortedbuildingblocks:granite_bricks"
+    },
+    {
+      "item": "minecraft:vine"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_granite_bricks"
   }
 }

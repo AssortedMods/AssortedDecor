@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:basketweave_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:basketweave_bricks"
+  },
   "result": {
     "count": 2,
     "id": "assortedbuildingblocks:basketweave_brick_slab"

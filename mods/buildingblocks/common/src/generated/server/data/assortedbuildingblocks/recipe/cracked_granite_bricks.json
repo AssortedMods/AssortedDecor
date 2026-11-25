@@ -15,8 +15,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:granite_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:granite_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:cracked_granite_bricks"
   }
 }

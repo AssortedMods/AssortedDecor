@@ -1,7 +1,7 @@
 package com.grim3212.assorted.colorizer.common.blocks.colorizer;
 
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.util.RandomSource;
 import com.grim3212.assorted.colorizer.api.ColorizerTags;
 
@@ -53,9 +53,8 @@ public class ColorizerStoolBlock extends ColorizerSideBlock {
 	}
 
 	@Override
-	protected BlockState updateShape(BlockState stateIn, LevelReader worldIn, ScheduledTickAccess ticks, BlockPos currentPos,
-            Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
-		BlockState state = super.updateShape(stateIn, worldIn, ticks, currentPos, facing, facingPos, facingState, random);
+	protected BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos) {
+		BlockState state = super.updateShape(stateIn, facing, facingState, worldIn, currentPos, facingPos);
 		return state.getBlock() == this ? state.setValue(UP, isPotUp(stateIn, worldIn, currentPos)) : state;
 	}
 

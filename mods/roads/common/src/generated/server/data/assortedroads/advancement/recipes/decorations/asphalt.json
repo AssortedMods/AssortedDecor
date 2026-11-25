@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedroads:asphalt"
+        "recipe": "assortedroads:asphalt"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

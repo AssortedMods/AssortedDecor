@@ -1,27 +1,51 @@
 {
   "variants": {
-    "decoration=0": {
+    "decoration=0,waterlogged=false": {
       "model": "assorteddecorations:block/clay_decoration_0"
     },
-    "decoration=1": {
+    "decoration=0,waterlogged=true": {
+      "model": "assorteddecorations:block/clay_decoration_0"
+    },
+    "decoration=1,waterlogged=false": {
       "model": "assorteddecorations:block/clay_decoration_1"
     },
-    "decoration=2": {
+    "decoration=1,waterlogged=true": {
+      "model": "assorteddecorations:block/clay_decoration_1"
+    },
+    "decoration=2,waterlogged=false": {
       "model": "assorteddecorations:block/clay_decoration_2"
     },
-    "decoration=3": {
+    "decoration=2,waterlogged=true": {
+      "model": "assorteddecorations:block/clay_decoration_2"
+    },
+    "decoration=3,waterlogged=false": {
       "model": "assorteddecorations:block/clay_decoration_3"
     },
-    "decoration=4": {
+    "decoration=3,waterlogged=true": {
+      "model": "assorteddecorations:block/clay_decoration_3"
+    },
+    "decoration=4,waterlogged=false": {
       "model": "assorteddecorations:block/clay_decoration_4"
     },
-    "decoration=5": {
+    "decoration=4,waterlogged=true": {
+      "model": "assorteddecorations:block/clay_decoration_4"
+    },
+    "decoration=5,waterlogged=false": {
       "model": "assorteddecorations:block/clay_decoration_5"
     },
-    "decoration=6": {
+    "decoration=5,waterlogged=true": {
+      "model": "assorteddecorations:block/clay_decoration_5"
+    },
+    "decoration=6,waterlogged=false": {
       "model": "assorteddecorations:block/clay_decoration_6"
     },
-    "decoration=7": {
+    "decoration=6,waterlogged=true": {
+      "model": "assorteddecorations:block/clay_decoration_6"
+    },
+    "decoration=7,waterlogged=false": {
+      "model": "assorteddecorations:block/clay_decoration_7"
+    },
+    "decoration=7,waterlogged=true": {
       "model": "assorteddecorations:block/clay_decoration_7"
     }
   }

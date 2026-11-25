@@ -3,6 +3,8 @@ package com.grim3212.assorted.colorizer.common.blocks.colorizer;
 
 import com.grim3212.assorted.colorizer.api.util.ColorizerUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -70,15 +72,15 @@ public class ColorizerFireplaceBaseBlock extends ColorizerBlock {
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack heldItem, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack heldItem, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!heldItem.isEmpty() && (heldItem.is(Items.FLINT_AND_STEEL) || heldItem.is(Items.FIRE_CHARGE))) {
             if (!worldIn.getBlockState(pos).getValue(ACTIVE)) {
-                heldItem.hurtAndBreak(1, player, hand.asEquipmentSlot());
+                heldItem.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
                 worldIn.playSound((Player) null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, worldIn.getRandom().nextFloat() * 0.4F + 0.8F);
                 worldIn.setBlockAndUpdate(pos, state.setValue(ACTIVE, true));
             }
 
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.sidedSuccess(worldIn.isClientSide());
         }
         return super.useItemOn(heldItem, state, worldIn, pos, player, hand, hit);
     }

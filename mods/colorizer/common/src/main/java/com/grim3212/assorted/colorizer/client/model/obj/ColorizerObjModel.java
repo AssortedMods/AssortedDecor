@@ -10,10 +10,13 @@ import com.grim3212.assorted.lib.client.model.loaders.IModelSpecification;
 import com.grim3212.assorted.lib.client.model.loaders.IModelSpecificationLoader;
 import com.grim3212.assorted.lib.client.model.loaders.context.IModelBakingContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
@@ -21,10 +24,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.FileNotFoundException;
 import java.util.Map;
+import java.util.function.Function;
 
 public class ColorizerObjModel implements IModelSpecification<ColorizerObjModel> {
 
-    public static final Identifier LOADER_NAME = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "colorizer_obj");
+    public static final ResourceLocation LOADER_NAME = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "colorizer_obj");
 
     private ObjModelCopy unbakedColorizer;
 
@@ -33,15 +37,15 @@ public class ColorizerObjModel implements IModelSpecification<ColorizerObjModel>
     }
 
     @Override
-    public BlockStateModel bake(IModelBakingContext context, ModelBaker baker, ModelState modelState, Identifier modelLocation) {
-        return new ColorizerObjBakedModel(context, unbakedColorizer, baker, modelState, modelLocation);
+    public BakedModel bake(IModelBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides) {
+        return new ColorizerObjBakedModel(context, unbakedColorizer, baker, spriteGetter, modelState, unbakedColorizer.modelLocation);
     }
 
     public static class Loader implements IModelSpecificationLoader<ColorizerObjModel> {
         public static Loader INSTANCE = new Loader();
 
         private final Map<ObjModelCopy.ModelSettings, ColorizerObjModel> modelCache = Maps.newConcurrentMap();
-        private final Map<Identifier, ObjMaterialLibrary> materialCache = Maps.newConcurrentMap();
+        private final Map<ResourceLocation, ObjMaterialLibrary> materialCache = Maps.newConcurrentMap();
 
         private ResourceManager manager;
 
@@ -91,7 +95,7 @@ public class ColorizerObjModel implements IModelSpecification<ColorizerObjModel>
                 deprecationWarningsBuilder.put("materialLibraryOverride", "mtl_override");
             }
 
-            return loadModel(new ObjModelCopy.ModelSettings(Identifier.parse(modelLocation), automaticCulling, shadeQuads, flipV, emissiveAmbient, mtlOverride), deprecationWarningsBuilder.build());
+            return loadModel(new ObjModelCopy.ModelSettings(ResourceLocation.parse(modelLocation), automaticCulling, shadeQuads, flipV, emissiveAmbient, mtlOverride), deprecationWarningsBuilder.build());
         }
 
         public ColorizerObjModel loadModel(ObjModelCopy.ModelSettings settings) {
@@ -127,11 +131,11 @@ public class ColorizerObjModel implements IModelSpecification<ColorizerObjModel>
             });
         }
 
-        public ObjMaterialLibrary loadMaterialLibrary(Identifier materialLocation) {
+        public ObjMaterialLibrary loadMaterialLibrary(ResourceLocation materialLocation) {
             return loadMaterialLibrary(materialLocation, null);
         }
 
-        public ObjMaterialLibrary loadMaterialLibrary(Identifier materialLocation, @Nullable ResourceManager resourceManager) {
+        public ObjMaterialLibrary loadMaterialLibrary(ResourceLocation materialLocation, @Nullable ResourceManager resourceManager) {
             return materialCache.computeIfAbsent(materialLocation, (location) -> {
                 Resource resource = resourceManager != null ? resourceManager.getResource(location).orElseThrow() : manager.getResource(location).orElseThrow();
                 try (ObjTokenizer rdr = new ObjTokenizer(resource.open())) {

@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:gold_block",
+  "ingredient": {
+    "item": "minecraft:gold_block"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:gold_brick_stairs"
   }
 }

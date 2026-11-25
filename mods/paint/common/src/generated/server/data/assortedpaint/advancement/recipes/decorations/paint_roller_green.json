@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedpaint:paint_roller_green"
+        "recipe": "assortedpaint:paint_roller_green"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

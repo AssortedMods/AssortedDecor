@@ -6,7 +6,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -19,10 +19,12 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.EnumMap;
 import java.util.Map;
 
 /**
@@ -41,15 +43,43 @@ public class BeamBlock extends Block implements SimpleWaterloggedBlock {
 
     private static final Map<Direction, BooleanProperty> ARMS = Map.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST);
 
-    private static final Map<Direction.Axis, VoxelShape> TOP_CORE = Shapes.rotateHorizontalAxis(Block.box(5, 10, 0, 11, 16, 16));
-    private static final Map<Direction, VoxelShape> TOP_ARM = Shapes.rotateHorizontal(Block.box(5, 10, 0, 11, 16, 5));
-    private static final Map<Direction.Axis, VoxelShape> BOTTOM_CORE = Shapes.rotateHorizontalAxis(Block.box(5, 0, 0, 11, 6, 16));
-    private static final Map<Direction, VoxelShape> BOTTOM_ARM = Shapes.rotateHorizontal(Block.box(5, 0, 0, 11, 6, 5));
+    private static final Map<Direction.Axis, VoxelShape> TOP_CORE = byAxis(Block.box(5, 10, 0, 11, 16, 16));
+    private static final Map<Direction, VoxelShape> TOP_ARM = byDirection(Block.box(5, 10, 0, 11, 16, 5));
+    private static final Map<Direction.Axis, VoxelShape> BOTTOM_CORE = byAxis(Block.box(5, 0, 0, 11, 6, 16));
+    private static final Map<Direction, VoxelShape> BOTTOM_ARM = byDirection(Block.box(5, 0, 0, 11, 6, 5));
 
     public BeamBlock(Properties props) {
         super(props);
         this.registerDefaultState(this.stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(HALF, Half.TOP)
                 .setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false).setValue(WATERLOGGED, false));
+    }
+
+    /** {@code north}, a shape on the north side, turned to face every horizontal direction. */
+    static Map<Direction, VoxelShape> byDirection(VoxelShape north) {
+        Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
+        VoxelShape shape = north;
+        for (Direction side = Direction.NORTH; !shapes.containsKey(side); side = side.getClockWise()) {
+            shapes.put(side, shape);
+            shape = turnClockwise(shape);
+        }
+        return shapes;
+    }
+
+    /** {@code zAxis}, a shape running north to south, and the same shape turned to run east to west. */
+    static Map<Direction.Axis, VoxelShape> byAxis(VoxelShape zAxis) {
+        Map<Direction.Axis, VoxelShape> shapes = new EnumMap<>(Direction.Axis.class);
+        shapes.put(Direction.Axis.Z, zAxis);
+        shapes.put(Direction.Axis.X, turnClockwise(zAxis));
+        return shapes;
+    }
+
+    // A quarter turn about the block's vertical centre line, seen from above: north goes to east.
+    private static VoxelShape turnClockwise(VoxelShape shape) {
+        VoxelShape turned = Shapes.empty();
+        for (AABB box : shape.toAabbs()) {
+            turned = Shapes.or(turned, Shapes.create(1 - box.maxZ, box.minY, box.minX, 1 - box.minZ, box.maxY, box.maxX));
+        }
+        return turned.optimize();
     }
 
     public static BooleanProperty arm(Direction side) {
@@ -79,9 +109,9 @@ public class BeamBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbourState, LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
         if (state.getValue(WATERLOGGED)) {
-            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
         return direction.getAxis().isHorizontal() ? joined(state, direction, neighbourState) : state;
     }

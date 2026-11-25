@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:iron_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:iron_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:iron_brick_stairs"
   }
 }

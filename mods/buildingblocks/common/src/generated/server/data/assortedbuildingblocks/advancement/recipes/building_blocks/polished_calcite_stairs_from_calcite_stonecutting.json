@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:polished_calcite_stairs_from_calcite_stonecutting"
+        "recipe": "assortedbuildingblocks:polished_calcite_stairs_from_calcite_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:andesite",
+  "ingredient": {
+    "item": "minecraft:andesite"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:fluted_andesite"
   }
 }

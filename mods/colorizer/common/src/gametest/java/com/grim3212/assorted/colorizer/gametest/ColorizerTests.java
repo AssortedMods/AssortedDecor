@@ -20,7 +20,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -31,7 +30,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.TagValueInput;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -77,7 +75,7 @@ final class ColorizerTests {
                 "setColorizer refused an empty colorizer");
         helper.assertTrue(colorizer.getStoredState(level, pos) == stored, "colorizer did not report the block it was given");
 
-        ColorizerBlockEntity blockEntity = helper.getBlockEntity(MAIN, ColorizerBlockEntity.class);
+        ColorizerBlockEntity blockEntity = helper.<ColorizerBlockEntity>getBlockEntity(MAIN);
         CompoundTag saved = blockEntity.saveWithFullMetadata(level.registryAccess());
         BlockEntity reloaded = BlockEntity.loadStatic(pos, blockEntity.getBlockState(), saved, level.registryAccess());
         helper.assertTrue(reloaded instanceof ColorizerBlockEntity loaded && loaded.getStoredBlockState() == stored,
@@ -88,7 +86,7 @@ final class ColorizerTests {
         // on the client once this is loaded into it.
         helper.assertTrue(blockEntity.getUpdatePacket() != null, "a colorizer sends clients no update packet");
         ColorizerBlockEntity onClient = new ColorizerBlockEntity(pos, blockEntity.getBlockState());
-        onClient.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), blockEntity.getUpdateTag(level.registryAccess())));
+        onClient.loadWithComponents(blockEntity.getUpdateTag(level.registryAccess()), level.registryAccess());
         helper.assertTrue(onClient.getStoredBlockState() == stored, "the stored block did not reach a client through the update tag");
 
         helper.assertTrue(colorizer.clearColorizer(level, pos, player, InteractionHand.MAIN_HAND), "clearColorizer refused a filled colorizer");
@@ -109,12 +107,12 @@ final class ColorizerTests {
         helper.setBlock(new BlockPos(2, 1, 2), Blocks.GOLD_BLOCK);
         helper.setBlock(MAIN, ColorizerBlocks.COLORIZER.get());
 
-        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.CREATIVE);
+        ServerPlayer player = creativePlayer(helper);
         ItemStack brush = new ItemStack(ColorizerItems.COLORIZER_BRUSH.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, brush);
 
         InteractionResult pickUp = rightClick(player, level, brush, source);
-        BlockState onBrush = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, NBTHelper.getTag(brush, "stored_state"));
+        BlockState onBrush = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), NBTHelper.getTag(brush, "stored_state"));
         helper.assertTrue(onBrush.is(Blocks.GOLD_BLOCK), "brush did not pick up the block it was used on");
         helper.assertTrue(pickUp.consumesAction(), "picking a block up with the brush came back as " + pickUp + ", so vanilla used the block too");
 
@@ -195,7 +193,7 @@ final class ColorizerTests {
     private static void fireColorizersLightUp(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
 
-        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        ServerPlayer player = survivalPlayer(helper);
         ItemStack flintAndSteel = new ItemStack(Items.FLINT_AND_STEEL);
         player.setItemInHand(InteractionHand.MAIN_HAND, flintAndSteel);
 
@@ -210,7 +208,7 @@ final class ColorizerTests {
                     "an unlit " + BuiltInRegistries.BLOCK.getKey(fires.get(i)).getPath() + " claimed to emit light");
             at.add(rel);
         }
-        helper.runBeforeTestEnd(() -> at.forEach(rel -> helper.setBlock(rel, Blocks.AIR)));
+        whenTestEnds(helper, () -> at.forEach(rel -> helper.setBlock(rel, Blocks.AIR)));
 
         helper.startSequence()
                 .thenExecute(() -> at.forEach(rel -> rightClick(player, level, flintAndSteel, helper.absolutePos(rel))))
@@ -228,7 +226,7 @@ final class ColorizerTests {
      * upper parts themselves.
      */
     private static void colorizersPlacedFromAnItemKeepTheirBlock(GameTestHelper helper) {
-        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.CREATIVE);
+        ServerPlayer player = creativePlayer(helper);
         BlockState gold = Blocks.GOLD_BLOCK.defaultBlockState();
         BlockPos plain = new BlockPos(2, 1, 2);
         BlockPos door = new BlockPos(4, 1, 2);
@@ -239,10 +237,10 @@ final class ColorizerTests {
         placeFromItem(helper, player, ColorizerBlocks.COLORIZER_LAMP_POST.get(), lamp, gold);
 
         for (BlockPos part : List.of(plain.above(), door.above(), door.above(2), lamp.above(), lamp.above(2), lamp.above(3))) {
-            ColorizerBlockEntity colorizer = helper.getBlockEntity(part, ColorizerBlockEntity.class);
+            ColorizerBlockEntity colorizer = helper.<ColorizerBlockEntity>getBlockEntity(part);
             helper.assertTrue(colorizer.getStoredBlockState() == gold, "the colorizer at " + part + " placed from an item holding gold stores " + colorizer.getStoredBlockState());
         }
-        helper.assertTrue(helper.getBlockEntity(plain.above(), ColorizerBlockEntity.class).components().get(DataComponents.CUSTOM_DATA) == null,
+        helper.assertTrue(helper.<ColorizerBlockEntity>getBlockEntity(plain.above()).components().get(DataComponents.CUSTOM_DATA) == null,
                 "the stored block was also kept on the colorizer as custom data");
         helper.succeed();
     }

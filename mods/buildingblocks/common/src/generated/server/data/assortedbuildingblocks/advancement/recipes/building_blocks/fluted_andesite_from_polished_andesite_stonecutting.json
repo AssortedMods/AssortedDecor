@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:fluted_andesite_from_polished_andesite_stonecutting"
+        "recipe": "assortedbuildingblocks:fluted_andesite_from_polished_andesite_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

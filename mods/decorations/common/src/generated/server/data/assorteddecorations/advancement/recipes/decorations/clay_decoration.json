@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assorteddecorations:clay_decoration"
+        "recipe": "assorteddecorations:clay_decoration"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

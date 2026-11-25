@@ -2,23 +2,28 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
       "entries": [
         {
           "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "assortedgates:castle_gate",
-            "state": {
-              "top": "true"
+          "conditions": [
+            {
+              "block": "assortedgates:castle_gate",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "top": "true"
+              }
             }
-          },
+          ],
           "name": "assortedgates:castle_gate"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "random_sequence": "assortedgates:blocks/castle_gate"

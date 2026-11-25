@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:jungle_parquet",
+  "ingredient": {
+    "item": "assortedbuildingblocks:jungle_parquet"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:jungle_parquet_stairs"
   }
 }

@@ -10,6 +10,7 @@
     }
   ],
   "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "fabric:all_mods_loaded",
@@ -23,9 +24,15 @@
     }
   ],
   "ingredients": [
-    "#assortedpaint:siding_binders",
-    "#minecraft:planks",
-    "assortedpaint:paint_roller_lime"
+    {
+      "tag": "assortedpaint:siding_binders"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "item": "assortedpaint:paint_roller_lime"
+    }
   ],
   "result": {
     "components": {

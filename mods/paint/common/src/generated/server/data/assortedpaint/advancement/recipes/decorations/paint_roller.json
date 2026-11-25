@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedpaint:paint_roller"
+        "recipe": "assortedpaint:paint_roller"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

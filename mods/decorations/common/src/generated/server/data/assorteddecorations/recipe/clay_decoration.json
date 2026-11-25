@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:smelting",
+  "category": "blocks",
   "cookingtime": 200,
   "experience": 0.35,
   "fabric:load_conditions": [
@@ -14,8 +15,11 @@
       "part": "assorteddecorations"
     }
   ],
-  "ingredient": "assorteddecorations:unfired_clay_decoration",
+  "ingredient": {
+    "item": "assorteddecorations:unfired_clay_decoration"
+  },
   "result": {
+    "count": 1,
     "id": "assorteddecorations:clay_decoration"
   }
 }

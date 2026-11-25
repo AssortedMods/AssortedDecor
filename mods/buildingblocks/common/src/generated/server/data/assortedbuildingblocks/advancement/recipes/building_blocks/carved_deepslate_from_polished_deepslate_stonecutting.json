@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:carved_deepslate_from_polished_deepslate_stonecutting"
+        "recipe": "assortedbuildingblocks:carved_deepslate_from_polished_deepslate_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

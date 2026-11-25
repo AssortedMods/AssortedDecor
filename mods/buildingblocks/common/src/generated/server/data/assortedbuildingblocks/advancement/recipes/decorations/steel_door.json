@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:steel_door"
+        "recipe": "assortedbuildingblocks:steel_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

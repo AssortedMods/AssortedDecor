@@ -77,7 +77,6 @@
       ]
     }
   },
-  "fabric:type": "assortedcolorizer:colorizer",
   "loader": "assortedcolorizer:colorizer",
   "textures": {
     "particle": "assortedcolorizer:block/colorizer"

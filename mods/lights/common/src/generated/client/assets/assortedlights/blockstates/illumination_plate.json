@@ -1,24 +1,46 @@
 {
   "variants": {
-    "facing=down": {
+    "facing=down,waterlogged=false": {
       "model": "assortedlights:block/illumination_plate",
       "x": 180
     },
-    "facing=east": {
+    "facing=down,waterlogged=true": {
+      "model": "assortedlights:block/illumination_plate",
+      "x": 180
+    },
+    "facing=east,waterlogged=false": {
       "model": "assortedlights:block/illumination_plate_wall"
     },
-    "facing=north": {
+    "facing=east,waterlogged=true": {
+      "model": "assortedlights:block/illumination_plate_wall"
+    },
+    "facing=north,waterlogged=false": {
       "model": "assortedlights:block/illumination_plate_wall",
       "y": 270
     },
-    "facing=south": {
+    "facing=north,waterlogged=true": {
+      "model": "assortedlights:block/illumination_plate_wall",
+      "y": 270
+    },
+    "facing=south,waterlogged=false": {
       "model": "assortedlights:block/illumination_plate_wall",
       "y": 90
     },
-    "facing=up": {
+    "facing=south,waterlogged=true": {
+      "model": "assortedlights:block/illumination_plate_wall",
+      "y": 90
+    },
+    "facing=up,waterlogged=false": {
       "model": "assortedlights:block/illumination_plate"
     },
-    "facing=west": {
+    "facing=up,waterlogged=true": {
+      "model": "assortedlights:block/illumination_plate"
+    },
+    "facing=west,waterlogged=false": {
+      "model": "assortedlights:block/illumination_plate_wall",
+      "y": 180
+    },
+    "facing=west,waterlogged=true": {
       "model": "assortedlights:block/illumination_plate_wall",
       "y": 180
     }

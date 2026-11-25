@@ -30,8 +30,8 @@ public class ColorizerFullCubeBlock extends ColorizerBlock {
     }
 
     /** The state {@code colorizer} should have while standing in for {@code stored}. */
-    public static BlockState withStoredDampening(BlockState colorizer, BlockState stored) {
-        return colorizer.setValue(LIGHT_DAMPENING, stored.isAir() ? EMPTY_DAMPENING : stored.getLightDampening());
+    public static BlockState withStoredDampening(BlockState colorizer, BlockState stored, BlockGetter level, BlockPos pos) {
+        return colorizer.setValue(LIGHT_DAMPENING, stored.isAir() ? EMPTY_DAMPENING : stored.getLightBlock(level, pos));
     }
 
     @Override
@@ -41,13 +41,13 @@ public class ColorizerFullCubeBlock extends ColorizerBlock {
     }
 
     @Override
-    protected int getLightDampening(BlockState state) {
+    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return state.getValue(LIGHT_DAMPENING);
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState state) {
-        return state.getValue(LIGHT_DAMPENING) == 0;
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return this.storedPropagatesSkylightDown(level, pos, state.getValue(LIGHT_DAMPENING) == 0);
     }
 
     @Override

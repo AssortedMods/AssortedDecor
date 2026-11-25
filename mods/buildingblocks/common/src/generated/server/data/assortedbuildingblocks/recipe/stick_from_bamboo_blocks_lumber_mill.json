@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "#minecraft:bamboo_blocks",
+  "ingredient": {
+    "tag": "minecraft:bamboo_blocks"
+  },
   "result": {
     "count": 4,
     "id": "minecraft:stick"

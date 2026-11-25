@@ -21,7 +21,7 @@ public class HangeablesLanguageProvider extends LibLanguageProvider {
     protected void addNames() {
         this.add("itemGroup.assorteddecor", "Assorted Decor");
 
-        this.add("block.assortedhangeables.neon_sign_wall", "Neon Sign");
+        // The wall neon sign is named by its item, as vanilla's wall signs are, so it needs no line of its own.
 
         this.add("screen.assortedhangeables.neon_sign.bold", "Bold");
         this.add("screen.assortedhangeables.neon_sign.italic", "Italic");

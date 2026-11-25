@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,14 +14,17 @@
     }
   ],
   "ingredients": [
-    "#assortedroads:roadways/color",
     {
-      "neoforge:ingredient_type": "assortedlib:stored_fluid_ingredient",
+      "tag": "assortedroads:roadways/color"
+    },
+    {
+      "type": "assortedlib:stored_fluid_ingredient",
       "fabric:type": "assortedlib:stored_fluid_ingredient",
       "fluid": "minecraft:water"
     }
   ],
   "result": {
+    "count": 1,
     "id": "assortedroads:roadway"
   }
 }

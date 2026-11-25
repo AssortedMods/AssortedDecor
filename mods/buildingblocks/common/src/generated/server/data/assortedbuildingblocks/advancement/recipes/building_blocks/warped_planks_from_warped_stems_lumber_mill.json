@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:warped_planks_from_warped_stems_lumber_mill"
+        "recipe": "assortedbuildingblocks:warped_planks_from_warped_stems_lumber_mill"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

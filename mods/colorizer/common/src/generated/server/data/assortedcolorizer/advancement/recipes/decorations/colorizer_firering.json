@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedcolorizer:colorizer_firering"
+        "recipe": "assortedcolorizer:colorizer_firering"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

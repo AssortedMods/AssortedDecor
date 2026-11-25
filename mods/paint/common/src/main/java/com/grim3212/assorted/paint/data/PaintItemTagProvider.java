@@ -8,7 +8,6 @@ import com.grim3212.assorted.lib.util.LibCommonTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.TagAppender;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -35,7 +34,8 @@ public class PaintItemTagProvider extends LibItemTagProvider {
             appender.apply(DyeHelper.getDyeTag(color)).add(key);
         });
 
-        appender.apply(PaintTags.Items.SIDING_BINDERS).add(Items.HONEYCOMB.builtInRegistryHolder().key(), Items.HONEY_BOTTLE.builtInRegistryHolder().key(), Items.RESIN_CLUMP.builtInRegistryHolder().key())
-                .addOptionalTag(LibCommonTags.Items.SLIMEBALLS).addOptionalTag(PaintTags.Items.TAR);
+        // 1.21.1 has no resin clump, the third binder on later versions.
+        appender.apply(PaintTags.Items.SIDING_BINDERS).add(BuiltInRegistries.ITEM.getResourceKey(Items.HONEYCOMB).orElseThrow(), BuiltInRegistries.ITEM.getResourceKey(Items.HONEY_BOTTLE).orElseThrow())
+                .addOptionalTag(LibCommonTags.Items.SLIMEBALLS.location()).addOptionalTag(PaintTags.Items.TAR.location());
     }
 }

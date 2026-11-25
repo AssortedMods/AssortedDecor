@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:mangrove_parquet",
+  "ingredient": {
+    "item": "assortedbuildingblocks:mangrove_parquet"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mangrove_parquet_stairs"
   }
 }

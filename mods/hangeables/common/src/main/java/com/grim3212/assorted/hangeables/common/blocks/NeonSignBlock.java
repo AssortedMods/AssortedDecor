@@ -1,7 +1,6 @@
 package com.grim3212.assorted.hangeables.common.blocks;
 
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.util.RandomSource;
 import com.grim3212.assorted.hangeables.common.blocks.blockentity.NeonSignBlockEntity;
 import com.grim3212.assorted.hangeables.common.items.HangeablesItems;
@@ -36,13 +35,12 @@ public class NeonSignBlock extends Block implements SimpleWaterloggedBlock, Enti
     }
 
     @Override
-    protected BlockState updateShape(BlockState stateIn, LevelReader worldIn, ScheduledTickAccess ticks, BlockPos currentPos,
-            Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
+    protected BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos) {
         if (stateIn.getValue(SignBlock.WATERLOGGED)) {
-            ticks.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(worldIn));
+            worldIn.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(worldIn));
         }
 
-        return super.updateShape(stateIn, worldIn, ticks, currentPos, facing, facingPos, facingState, random);
+        return super.updateShape(stateIn, facing, facingState, worldIn, currentPos, facingPos);
     }
 
     @Override
@@ -60,8 +58,11 @@ public class NeonSignBlock extends Block implements SimpleWaterloggedBlock, Enti
         return new NeonSignBlockEntity(pos, state);
     }
 
+    // NeoForge deprecates this for its IBlockExtension overload, which is not in the vanilla jar common
+    // compiles against; that overload's default calls this one, so overriding it answers pick block on both loaders.
+    @SuppressWarnings("deprecation")
     @Override
-    protected ItemStack getCloneItemStack(LevelReader worldIn, BlockPos pos, BlockState state, boolean includeData) {
+    public ItemStack getCloneItemStack(LevelReader worldIn, BlockPos pos, BlockState state) {
         return new ItemStack(HangeablesItems.NEON_SIGN.get());
     }
 

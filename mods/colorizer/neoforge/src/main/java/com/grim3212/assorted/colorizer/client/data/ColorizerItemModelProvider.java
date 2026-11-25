@@ -1,29 +1,19 @@
 package com.grim3212.assorted.colorizer.client.data;
 
 import com.grim3212.assorted.colorizer.Constants;
-import com.grim3212.assorted.colorizer.client.color.ColorizerItemTintSource;
-import com.grim3212.assorted.colorizer.client.model.ColorizerItemModel;
 import com.grim3212.assorted.colorizer.common.items.ColorizerItems;
-import net.minecraft.client.data.models.BlockModelGenerators;
-import net.minecraft.client.data.models.ItemModelGenerators;
-import net.minecraft.client.data.models.ModelProvider;
-import net.minecraft.client.data.models.model.ModelTemplate;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.BlockItem;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
-
-import java.util.List;
-import java.util.stream.Stream;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 /** Item models for everything but block items, which {@link ColorizerBlockstateProvider} models. */
-public class ColorizerItemModelProvider extends ModelProvider {
+public class ColorizerItemModelProvider extends ItemModelProvider {
 
-    public ColorizerItemModelProvider(PackOutput output) {
-        super(output, Constants.MOD_ID);
+    public ColorizerItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+        super(output, Constants.MOD_ID, existingFileHelper);
     }
 
     @Override
@@ -32,45 +22,27 @@ public class ColorizerItemModelProvider extends ModelProvider {
     }
 
     @Override
-    protected Stream<? extends Holder<Block>> getKnownBlocks() {
-        return Stream.empty();
-    }
-
-    @Override
-    protected Stream<? extends Holder<Item>> getKnownItems() {
-        return super.getKnownItems().filter(holder -> !(holder.value() instanceof BlockItem));
-    }
-
-    @Override
-    protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        colorizerBrush(itemModels);
+    protected void registerModels() {
+        colorizerBrush();
     }
 
     /**
      * The brush, drawn by the colorizer model loader: its bristles take the {@code #stored} texture
-     * of the block it has picked up. Tint index 0, which {@code item/brush} stamps on the bristle
-     * faces, colours a tinted stored block.
+     * of the block it has picked up, read from the stack through the model's item overrides. Tint
+     * index 0, which {@code item/brush} stamps on the bristle faces, colours a tinted stored block.
      */
-    private void colorizerBrush(ItemModelGenerators itemModels) {
+    private void colorizerBrush() {
         Item item = ColorizerItems.COLORIZER_BRUSH.get();
-        ModelTemplate template = ColorizerBlockstateProvider.colorizerTemplate(
-                resource("item/brush"), builder -> builder.addTexture("handle", resource("block/brush_handle")));
-
-        Identifier model = template.create(modelId("item/" + name(item)), ColorizerBlockstateProvider.colorizerParticle(), itemModels.modelOutput);
-        // ItemModelUtils#tintedModel would emit a minecraft:model, which bakes the colorizer's
-        // geometry once with no stored block and so always draws an empty brush.
-        itemModels.itemModelOutput.accept(item, new ColorizerItemModel.Unbaked(model, List.of(new ColorizerItemTintSource())));
+        ResourceLocation brush = resource("item/brush");
+        this.getBuilder(BuiltInRegistries.ITEM.getKey(item).getPath())
+                .parent(ColorizerBlockstateProvider.unchecked(brush))
+                .texture("particle", ColorizerBlockstateProvider.COLORIZER_TEXTURE)
+                .customLoader(ColorizerModelBuilder::begin)
+                .colorizer(brush)
+                .addTexture("handle", resource("block/brush_handle"));
     }
 
-    private static String name(Item item) {
-        return BuiltInRegistries.ITEM.getKey(item).getPath();
-    }
-
-    private static Identifier modelId(String path) {
-        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, path);
-    }
-
-    private static Identifier resource(String path) {
-        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, path);
+    private static ResourceLocation resource(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, path);
     }
 }

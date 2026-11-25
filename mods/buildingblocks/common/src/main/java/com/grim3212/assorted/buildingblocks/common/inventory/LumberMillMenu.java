@@ -3,11 +3,8 @@ package com.grim3212.assorted.buildingblocks.common.inventory;
 import com.grim3212.assorted.buildingblocks.common.blocks.BuildingBlocksBlocks;
 import com.grim3212.assorted.buildingblocks.common.crafting.BuildingBlocksRecipeTypes;
 import com.grim3212.assorted.buildingblocks.common.crafting.LumberMillRecipe;
-import com.grim3212.assorted.lib.crafting.SyncedRecipes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -69,7 +66,7 @@ public class LumberMillMenu extends AbstractContainerMenu {
 
             @Override
             public void onTake(Player player, ItemStack carried) {
-                carried.onCraftedBy(player, carried.getCount());
+                carried.onCraftedBy(player.level(), player, carried.getCount());
                 LumberMillMenu.this.resultContainer.awardUsedRecipes(player, List.of(LumberMillMenu.this.inputSlot.getItem()));
                 ItemStack remaining = LumberMillMenu.this.inputSlot.remove(1);
                 if (!remaining.isEmpty()) {
@@ -86,7 +83,14 @@ public class LumberMillMenu extends AbstractContainerMenu {
                 super.onTake(player, carried);
             }
         });
-        this.addStandardInventorySlots(inventory, 8, 84);
+        for (int row = 0; row < 3; row++) {
+            for (int column = 0; column < 9; column++) {
+                this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18));
+            }
+        }
+        for (int column = 0; column < 9; column++) {
+            this.addSlot(new Slot(inventory, column, 8 + column * 18, 142));
+        }
         this.addDataSlot(this.selectedRecipeIndex);
     }
 
@@ -134,7 +138,7 @@ public class LumberMillMenu extends AbstractContainerMenu {
             this.resultSlot.set(ItemStack.EMPTY);
             this.recipesForInput = input.isEmpty() ? List.of() : recipes(this.level).stream()
                     .filter(recipe -> recipe.value().input().test(input))
-                    .sorted(Comparator.comparing(recipe -> recipe.id().identifier()))
+                    .sorted(Comparator.comparing(RecipeHolder::id))
                     .toList();
         }
     }
@@ -143,7 +147,7 @@ public class LumberMillMenu extends AbstractContainerMenu {
         if (index >= 0 && index < this.recipesForInput.size()) {
             RecipeHolder<LumberMillRecipe> recipe = this.recipesForInput.get(index);
             this.resultContainer.setRecipeUsed(recipe);
-            this.resultSlot.set(recipe.value().assemble(new SingleRecipeInput(this.container.getItem(0))));
+            this.resultSlot.set(recipe.value().assemble(new SingleRecipeInput(this.container.getItem(0)), this.level.registryAccess()));
         } else {
             this.resultSlot.set(ItemStack.EMPTY);
             this.resultContainer.setRecipeUsed(null);
@@ -151,14 +155,9 @@ public class LumberMillMenu extends AbstractContainerMenu {
         this.broadcastChanges();
     }
 
-    /** The server's recipes, or on the client the copy the server sent it. */
-    @SuppressWarnings("unchecked")
+    /** Every lumber mill recipe; 1.21.1 sends the client the whole recipe manager. */
     private static Collection<RecipeHolder<LumberMillRecipe>> recipes(Level level) {
-        if (level instanceof ServerLevel server) {
-            return server.recipeAccess().getRecipes().stream().filter(recipe -> recipe.value().getType() == BuildingBlocksRecipeTypes.LUMBER_MILL.get())
-                    .map(recipe -> (RecipeHolder<LumberMillRecipe>) recipe).toList();
-        }
-        return SyncedRecipes.byType(BuildingBlocksRecipeTypes.LUMBER_MILL.get());
+        return level.getRecipeManager().getAllRecipesFor(BuildingBlocksRecipeTypes.LUMBER_MILL.get());
     }
 
     public void registerUpdateListener(Runnable slotUpdateListener) {
@@ -178,7 +177,7 @@ public class LumberMillMenu extends AbstractContainerMenu {
             ItemStack stack = slot.getItem();
             clicked = stack.copy();
             if (slotIndex == 1) {
-                stack.getItem().onCraftedBy(stack, player);
+                stack.getItem().onCraftedBy(stack, player.level(), player);
                 if (!this.moveItemStackTo(stack, 2, 38, true)) {
                     return ItemStack.EMPTY;
                 }
@@ -210,7 +209,7 @@ public class LumberMillMenu extends AbstractContainerMenu {
 
             slot.onTake(player, stack);
             if (slotIndex == 1) {
-                player.drop(stack, false, Prediction.PREDICTED);
+                player.drop(stack, false);
             }
 
             this.broadcastChanges();

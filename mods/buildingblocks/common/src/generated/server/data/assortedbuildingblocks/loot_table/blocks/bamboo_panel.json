@@ -2,95 +2,114 @@
   "type": "minecraft:block",
   "pools": [
     {
+      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": [
+          "conditions": [
             {
-              "type": "minecraft:set_count",
+              "block": "assortedbuildingblocks:bamboo_panel",
+              "condition": "minecraft:block_state_property"
+            }
+          ],
+          "functions": [
+            {
               "add": true,
-              "condition": {
-                "type": "minecraft:match_block",
-                "blocks": "assortedbuildingblocks:bamboo_panel",
-                "state": {
-                  "down": "true"
+              "conditions": [
+                {
+                  "block": "assortedbuildingblocks:bamboo_panel",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "down": "true"
+                  }
                 }
-              },
-              "count": 1
+              ],
+              "count": 1.0,
+              "function": "minecraft:set_count"
             },
             {
-              "type": "minecraft:set_count",
               "add": true,
-              "condition": {
-                "type": "minecraft:match_block",
-                "blocks": "assortedbuildingblocks:bamboo_panel",
-                "state": {
-                  "up": "true"
+              "conditions": [
+                {
+                  "block": "assortedbuildingblocks:bamboo_panel",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "up": "true"
+                  }
                 }
-              },
-              "count": 1
+              ],
+              "count": 1.0,
+              "function": "minecraft:set_count"
             },
             {
-              "type": "minecraft:set_count",
               "add": true,
-              "condition": {
-                "type": "minecraft:match_block",
-                "blocks": "assortedbuildingblocks:bamboo_panel",
-                "state": {
-                  "north": "true"
+              "conditions": [
+                {
+                  "block": "assortedbuildingblocks:bamboo_panel",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "north": "true"
+                  }
                 }
-              },
-              "count": 1
+              ],
+              "count": 1.0,
+              "function": "minecraft:set_count"
             },
             {
-              "type": "minecraft:set_count",
               "add": true,
-              "condition": {
-                "type": "minecraft:match_block",
-                "blocks": "assortedbuildingblocks:bamboo_panel",
-                "state": {
-                  "south": "true"
+              "conditions": [
+                {
+                  "block": "assortedbuildingblocks:bamboo_panel",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "south": "true"
+                  }
                 }
-              },
-              "count": 1
+              ],
+              "count": 1.0,
+              "function": "minecraft:set_count"
             },
             {
-              "type": "minecraft:set_count",
               "add": true,
-              "condition": {
-                "type": "minecraft:match_block",
-                "blocks": "assortedbuildingblocks:bamboo_panel",
-                "state": {
-                  "west": "true"
+              "conditions": [
+                {
+                  "block": "assortedbuildingblocks:bamboo_panel",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "west": "true"
+                  }
                 }
-              },
-              "count": 1
+              ],
+              "count": 1.0,
+              "function": "minecraft:set_count"
             },
             {
-              "type": "minecraft:set_count",
               "add": true,
-              "condition": {
-                "type": "minecraft:match_block",
-                "blocks": "assortedbuildingblocks:bamboo_panel",
-                "state": {
-                  "east": "true"
+              "conditions": [
+                {
+                  "block": "assortedbuildingblocks:bamboo_panel",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "east": "true"
+                  }
                 }
-              },
-              "count": 1
+              ],
+              "count": 1.0,
+              "function": "minecraft:set_count"
             },
             {
-              "type": "minecraft:set_count",
               "add": true,
-              "count": -1
+              "count": -1.0,
+              "function": "minecraft:set_count"
             },
             {
-              "type": "minecraft:explosion_decay"
+              "function": "minecraft:explosion_decay"
             }
           ],
           "name": "assortedbuildingblocks:bamboo_panel"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "random_sequence": "assortedbuildingblocks:blocks/bamboo_panel"

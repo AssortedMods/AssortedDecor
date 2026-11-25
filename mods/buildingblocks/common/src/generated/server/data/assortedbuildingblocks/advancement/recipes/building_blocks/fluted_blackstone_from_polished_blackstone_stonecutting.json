@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:fluted_blackstone_from_polished_blackstone_stonecutting"
+        "recipe": "assortedbuildingblocks:fluted_blackstone_from_polished_blackstone_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

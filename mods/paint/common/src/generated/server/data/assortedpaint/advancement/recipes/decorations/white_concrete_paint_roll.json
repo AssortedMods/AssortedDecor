@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedpaint:white_concrete_paint_roll"
+        "recipe": "assortedpaint:white_concrete_paint_roll"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

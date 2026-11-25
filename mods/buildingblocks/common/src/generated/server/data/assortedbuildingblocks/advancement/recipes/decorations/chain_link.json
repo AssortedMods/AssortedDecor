@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:chain_link"
+        "recipe": "assortedbuildingblocks:chain_link"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assorteddecorations:fountain_steel"
+        "recipe": "assorteddecorations:fountain_steel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

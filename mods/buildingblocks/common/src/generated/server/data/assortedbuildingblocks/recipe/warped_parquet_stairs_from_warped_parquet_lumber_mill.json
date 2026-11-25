@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:warped_parquet",
+  "ingredient": {
+    "item": "assortedbuildingblocks:warped_parquet"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:warped_parquet_stairs"
   }
 }

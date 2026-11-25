@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,13 +14,17 @@
     }
   ],
   "key": {
-    "I": "#c:ingots/iron",
+    "I": {
+      "tag": "c:ingots/iron"
+    },
     "W": {
-      "neoforge:ingredient_type": "assortedlib:stored_fluid_ingredient",
+      "type": "assortedlib:stored_fluid_ingredient",
       "fabric:type": "assortedlib:stored_fluid_ingredient",
       "fluid": "minecraft:water"
     },
-    "X": "#c:cobblestones"
+    "X": {
+      "tag": "c:cobblestones"
+    }
   },
   "pattern": [
     "XIX",
@@ -27,6 +32,7 @@
     "XIX"
   ],
   "result": {
+    "count": 1,
     "id": "assorteddecorations:fountain"
   }
 }

@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:smelting",
+  "category": "misc",
   "cookingtime": 200,
   "experience": 0.35,
   "fabric:load_conditions": [
@@ -14,8 +15,11 @@
       "part": "assortedroads"
     }
   ],
-  "ingredient": "#c:tar",
+  "ingredient": {
+    "tag": "c:tar"
+  },
   "result": {
+    "count": 1,
     "id": "assortedroads:asphalt"
   }
 }

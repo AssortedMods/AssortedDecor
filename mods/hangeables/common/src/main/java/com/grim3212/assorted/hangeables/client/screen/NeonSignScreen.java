@@ -6,18 +6,14 @@ import com.grim3212.assorted.hangeables.common.network.NeonChangeModePacket;
 import com.grim3212.assorted.hangeables.common.network.NeonUpdatePacket;
 import com.grim3212.assorted.lib.platform.Services;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.TextCursorUtils;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
+import net.minecraft.resources.ResourceLocation;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.stream.IntStream;
 
@@ -40,20 +36,21 @@ public class NeonSignScreen extends Screen {
      */
     private int editLine;
 
-    private long cursorBlinkStartTime;
+    /** Ticks since the screen opened, for the cursor blink, as vanilla's sign screen counts them. */
+    private int frame;
 
     private final int bgWidth = 176;
     private final int bgHeight = 208;
     private TextFieldHelper textInputUtil;
     private final String[] lines;
 
-    public static final Identifier NEON_SIGN_GUI_TEXTURE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/screen/neon_sign.png");
+    public static final ResourceLocation NEON_SIGN_GUI_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/screen/neon_sign.png");
 
     /**
      * The board preview per {@link NeonSignBlockEntity#mode}: vanilla's 24x26 {@code gui/signs}
      * shape, cut from the matching neon sign entity textures.
      */
-    private static final Identifier[] SIGN_BACKGROUNDS = {
+    private static final ResourceLocation[] SIGN_BACKGROUNDS = {
             signBackground("neon_sign"), signBackground("neon_sign_white"), signBackground("neon_sign_clear")
     };
 
@@ -72,8 +69,8 @@ public class NeonSignScreen extends Screen {
      */
     private static final int BOARD_DISPLAYED_HEIGHT = 12;
 
-    private static Identifier signBackground(String name) {
-        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/signs/" + name + ".png");
+    private static ResourceLocation signBackground(String name) {
+        return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/signs/" + name + ".png");
     }
 
     public NeonSignScreen(NeonSignBlockEntity teSign) {
@@ -88,10 +85,6 @@ public class NeonSignScreen extends Screen {
     public void init() {
         int x = (width - bgWidth) / 2;
         int y = (height - bgHeight) / 2;
-
-        // 26.3 only sends typed characters to a screen that asks for them, as vanilla's sign screen does.
-        this.minecraft.textInputManager().startTextInput(this);
-        this.cursorBlinkStartTime = Util.getMillis();
 
         this.textInputUtil = new TextFieldHelper(() -> {
             return this.lines[this.editLine];
@@ -159,7 +152,7 @@ public class NeonSignScreen extends Screen {
 
     private void close() {
         this.tileSign.setChanged();
-        this.minecraft.gui.setScreen(null);
+        this.minecraft.setScreen(null);
     }
 
     @Override
@@ -171,16 +164,16 @@ public class NeonSignScreen extends Screen {
     public void removed() {
         // Update lines on server side
         Services.NETWORK.sendToServer(new NeonUpdatePacket(this.tileSign.getBlockPos(), this.tileSign.signText));
-        this.minecraft.textInputManager().stopTextInput(this);
     }
 
     @Override
-    public boolean isInputCaptured() {
-        return true;
+    public boolean isPauseScreen() {
+        return false;
     }
 
     @Override
     public void tick() {
+        this.frame++;
         if (!this.tileSign.getType().isValid(this.tileSign.getBlockState())) {
             this.close();
         }
@@ -219,56 +212,55 @@ public class NeonSignScreen extends Screen {
     }
 
     @Override
-    public boolean charTyped(CharacterEvent event) {
-        this.textInputUtil.charTyped(event);
+    public boolean charTyped(char codePoint, int modifiers) {
+        this.textInputUtil.charTyped(codePoint);
         return true;
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        if (event.isUp()) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_UP) {
             this.editLine = this.editLine - 1 & 3;
             this.textInputUtil.setCursorToEnd();
             return true;
-        } else if (event.isDown() || event.isConfirmation()) {
+        } else if (keyCode == GLFW.GLFW_KEY_DOWN || keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
             this.editLine = this.editLine + 1 & 3;
             this.textInputUtil.setCursorToEnd();
             return true;
         } else {
-            return this.textInputUtil.keyPressed(event) ? true : super.keyPressed(event);
+            return this.textInputUtil.keyPressed(keyCode) ? true : super.keyPressed(keyCode, scanCode, modifiers);
         }
     }
 
     /**
      * Draws the 176x208 panel from {@code neon_sign.png}, which every widget is positioned against,
-     * in the background stratum so the widgets land on top of it.
+     * with the background so the widgets land on top of it.
      */
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTicks);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, NEON_SIGN_GUI_TEXTURE,
-                (this.width - this.bgWidth) / 2, (this.height - this.bgHeight) / 2,
+        graphics.blit(NEON_SIGN_GUI_TEXTURE, (this.width - this.bgWidth) / 2, (this.height - this.bgHeight) / 2,
                 0.0F, 0.0F, this.bgWidth, this.bgHeight, 256, 256);
 
-        this.extractSignBoard(graphics);
+        this.renderSignBoard(graphics);
     }
 
     /**
-     * The sign board, centred where {@link #extractSignText} centres the lines. Drawn with the
+     * The sign board, centred where {@link #renderSignText} centres the lines. Drawn with the
      * background so the widgets and text land on top.
      */
-    private void extractSignBoard(GuiGraphicsExtractor graphics) {
-        graphics.pose().pushMatrix();
-        graphics.pose().translate((float) this.signOriginX(), (float) this.signOriginY());
-        graphics.pose().translate(0.0F, BOARD_OFFSET_Y);
-        graphics.pose().scale(BOARD_SCALE, BOARD_SCALE);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, this.signBackground(), -12, -13, 0.0F, 0.0F,
+    private void renderSignBoard(GuiGraphics graphics) {
+        graphics.pose().pushPose();
+        graphics.pose().translate((float) this.signOriginX(), (float) this.signOriginY(), 0.0F);
+        graphics.pose().translate(0.0F, BOARD_OFFSET_Y, 0.0F);
+        graphics.pose().scale(BOARD_SCALE, BOARD_SCALE, 1.0F);
+        graphics.blit(this.signBackground(), -12, -13, 0.0F, 0.0F,
                 BOARD_TEXTURE_WIDTH, BOARD_DISPLAYED_HEIGHT, BOARD_TEXTURE_WIDTH, BOARD_TEXTURE_HEIGHT);
-        graphics.pose().popMatrix();
+        graphics.pose().popPose();
     }
 
-    private Identifier signBackground() {
+    private ResourceLocation signBackground() {
         int mode = this.tileSign.mode;
         return SIGN_BACKGROUNDS[mode >= 0 && mode < SIGN_BACKGROUNDS.length ? mode : 0];
     }
@@ -286,18 +278,18 @@ public class NeonSignScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        super.render(graphics, mouseX, mouseY, partialTicks);
 
-        graphics.centeredText(this.font, this.title, this.width / 2, 40, -1);
-        this.extractSignText(graphics);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 40, -1);
+        this.renderSignText(graphics);
     }
 
-    private void extractSignText(GuiGraphicsExtractor graphics) {
+    private void renderSignText(GuiGraphics graphics) {
         int originX = this.signOriginX();
         int originY = this.signOriginY();
 
-        boolean showCursor = TextCursorUtils.isCursorVisible(Util.getMillis() - this.cursorBlinkStartTime);
+        boolean showCursor = this.frame / 6 % 2 == 0;
         int cursorPos = this.textInputUtil.getCursorPos();
         int selectionPos = this.textInputUtil.getSelectionPos();
         int signMidpoint = 4 * LINE_HEIGHT / 2;
@@ -314,7 +306,7 @@ public class NeonSignScreen extends Screen {
             }
 
             int x = originX - this.font.width(line) / 2;
-            graphics.text(this.font, line, x, originY + i * LINE_HEIGHT - signMidpoint, TEXT_COLOR, false);
+            graphics.drawString(this.font, line, x, originY + i * LINE_HEIGHT - signMidpoint, TEXT_COLOR, false);
 
             if (i != this.editLine || cursorPos < 0) {
                 continue;
@@ -323,9 +315,9 @@ public class NeonSignScreen extends Screen {
             int cursorX = originX + this.font.width(line.substring(0, Math.max(Math.min(cursorPos, line.length()), 0))) - this.font.width(line) / 2;
             if (showCursor) {
                 if (cursorPos >= line.length()) {
-                    TextCursorUtils.extractAppendCursor(graphics, this.font, cursorX, cursorY, TEXT_COLOR, false);
+                    graphics.drawString(this.font, "_", cursorX, cursorY, TEXT_COLOR, false);
                 } else {
-                    TextCursorUtils.extractInsertCursor(graphics, cursorX, cursorY, ARGB.opaque(TEXT_COLOR), LINE_HEIGHT);
+                    graphics.fill(cursorX, cursorY - 1, cursorX + 1, cursorY + LINE_HEIGHT, 0xFF000000 | TEXT_COLOR);
                 }
             }
 
@@ -334,7 +326,7 @@ public class NeonSignScreen extends Screen {
                 int endIndex = Math.max(cursorPos, selectionPos);
                 int startPosX = originX + this.font.width(line.substring(0, startIndex)) - this.font.width(line) / 2;
                 int endPosX = originX + this.font.width(line.substring(0, endIndex)) - this.font.width(line) / 2;
-                graphics.textHighlight(Math.min(startPosX, endPosX), cursorY, Math.max(startPosX, endPosX), cursorY + LINE_HEIGHT, true);
+                graphics.fill(RenderType.guiTextHighlight(), Math.min(startPosX, endPosX), cursorY, Math.max(startPosX, endPosX), cursorY + LINE_HEIGHT, -16776961);
             }
         }
     }

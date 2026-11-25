@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedcolorizer:colorizer_fence"
+        "recipe": "assortedcolorizer:colorizer_fence"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

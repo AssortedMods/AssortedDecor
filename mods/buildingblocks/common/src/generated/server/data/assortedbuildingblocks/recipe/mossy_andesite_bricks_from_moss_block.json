@@ -14,10 +14,15 @@
     }
   ],
   "ingredients": [
-    "assortedbuildingblocks:andesite_bricks",
-    "minecraft:moss_block"
+    {
+      "item": "assortedbuildingblocks:andesite_bricks"
+    },
+    {
+      "item": "minecraft:moss_block"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_andesite_bricks"
   }
 }

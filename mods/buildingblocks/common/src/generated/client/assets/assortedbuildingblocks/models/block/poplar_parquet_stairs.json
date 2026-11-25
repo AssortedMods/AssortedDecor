@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "assortedbuildingblocks:block/building/poplar_parquet",
-    "side": "assortedbuildingblocks:block/building/poplar_parquet",
-    "top": "assortedbuildingblocks:block/building/poplar_parquet"
-  }
-}

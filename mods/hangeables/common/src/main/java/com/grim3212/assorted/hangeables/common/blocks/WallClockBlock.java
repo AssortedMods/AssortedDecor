@@ -1,8 +1,7 @@
 package com.grim3212.assorted.hangeables.common.blocks;
 
 import com.grim3212.assorted.hangeables.common.blocks.blockentity.WallClockBlockEntity;
-import net.minecraft.world.level.redstone.Orientation;
-import org.jetbrains.annotations.Nullable;
+import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,9 +29,16 @@ public class WallClockBlock extends HorizontalDirectionalBlock implements Entity
 	protected static final VoxelShape CLOCK_EAST_AABB = Block.box(0f, 0f, 0f, 2f, 16f, 16f);
 	public static final IntegerProperty TIME = IntegerProperty.create("time", 0, 63);
 
+	public static final MapCodec<WallClockBlock> CODEC = simpleCodec(WallClockBlock::new);
+
 	public WallClockBlock(Properties builder) {
 		super(builder);
 		this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TIME, 0));
+	}
+
+	@Override
+	protected MapCodec<WallClockBlock> codec() {
+		return CODEC;
 	}
 
 	@Override
@@ -58,16 +64,16 @@ public class WallClockBlock extends HorizontalDirectionalBlock implements Entity
 
 	@Override
 	protected boolean canSurvive(BlockState state, LevelReader worldIn, BlockPos pos) {
-		if (worldIn.getBlockState(pos.west()).isSolidRender()) {
+		if (worldIn.getBlockState(pos.west()).isSolidRender(worldIn, pos.west())) {
 			return true;
 		}
-		if (worldIn.getBlockState(pos.east()).isSolidRender()) {
+		if (worldIn.getBlockState(pos.east()).isSolidRender(worldIn, pos.east())) {
 			return true;
 		}
-		if (worldIn.getBlockState(pos.north()).isSolidRender()) {
+		if (worldIn.getBlockState(pos.north()).isSolidRender(worldIn, pos.north())) {
 			return true;
 		} else {
-			return worldIn.getBlockState(pos.south()).isSolidRender();
+			return worldIn.getBlockState(pos.south()).isSolidRender(worldIn, pos.south());
 		}
 	}
 
@@ -78,16 +84,16 @@ public class WallClockBlock extends HorizontalDirectionalBlock implements Entity
 		Level world = context.getLevel();
 		BlockPos pos = context.getClickedPos();
 
-		if (facing == Direction.NORTH && world.getBlockState(pos.south()).isSolidRender()) {
+		if (facing == Direction.NORTH && world.getBlockState(pos.south()).isSolidRender(world, pos.south())) {
 			state = state.setValue(FACING, Direction.NORTH);
 		}
-		if (facing == Direction.SOUTH && world.getBlockState(pos.north()).isSolidRender()) {
+		if (facing == Direction.SOUTH && world.getBlockState(pos.north()).isSolidRender(world, pos.north())) {
 			state = state.setValue(FACING, Direction.SOUTH);
 		}
-		if (facing == Direction.WEST && world.getBlockState(pos.east()).isSolidRender()) {
+		if (facing == Direction.WEST && world.getBlockState(pos.east()).isSolidRender(world, pos.east())) {
 			state = state.setValue(FACING, Direction.WEST);
 		}
-		if (facing == Direction.EAST && world.getBlockState(pos.west()).isSolidRender()) {
+		if (facing == Direction.EAST && world.getBlockState(pos.west()).isSolidRender(world, pos.west())) {
 			state = state.setValue(FACING, Direction.EAST);
 		}
 
@@ -95,19 +101,19 @@ public class WallClockBlock extends HorizontalDirectionalBlock implements Entity
 	}
 
 	@Override
-	protected void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @Nullable Orientation orientation, boolean movedByPiston) {
+	protected void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean movedByPiston) {
 		Direction facing = state.getValue(FACING);
 		boolean flag = false;
-		if (facing == Direction.NORTH && worldIn.getBlockState(pos.south()).isSolidRender()) {
+		if (facing == Direction.NORTH && worldIn.getBlockState(pos.south()).isSolidRender(worldIn, pos.south())) {
 			flag = true;
 		}
-		if (facing == Direction.SOUTH && worldIn.getBlockState(pos.north()).isSolidRender()) {
+		if (facing == Direction.SOUTH && worldIn.getBlockState(pos.north()).isSolidRender(worldIn, pos.north())) {
 			flag = true;
 		}
-		if (facing == Direction.WEST && worldIn.getBlockState(pos.east()).isSolidRender()) {
+		if (facing == Direction.WEST && worldIn.getBlockState(pos.east()).isSolidRender(worldIn, pos.east())) {
 			flag = true;
 		}
-		if (facing == Direction.EAST && worldIn.getBlockState(pos.west()).isSolidRender()) {
+		if (facing == Direction.EAST && worldIn.getBlockState(pos.west()).isSolidRender(worldIn, pos.west())) {
 			flag = true;
 		}
 		if (!flag) {

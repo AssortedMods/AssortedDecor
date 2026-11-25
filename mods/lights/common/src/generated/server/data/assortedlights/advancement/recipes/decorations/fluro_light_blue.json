@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedlights:fluro_light_blue"
+        "recipe": "assortedlights:fluro_light_blue"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

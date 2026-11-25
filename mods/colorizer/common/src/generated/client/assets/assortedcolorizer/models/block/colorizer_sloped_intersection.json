@@ -73,7 +73,6 @@
       ]
     }
   },
-  "fabric:type": "assortedcolorizer:colorizer_obj",
   "loader": "assortedcolorizer:colorizer_obj",
   "model": "assortedcolorizer:models/block/sloped_intersection.obj",
   "textures": {

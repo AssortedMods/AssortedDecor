@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "#minecraft:dark_oak_logs",
+  "ingredient": {
+    "tag": "minecraft:dark_oak_logs"
+  },
   "result": {
+    "count": 1,
     "id": "minecraft:dark_oak_sign"
   }
 }

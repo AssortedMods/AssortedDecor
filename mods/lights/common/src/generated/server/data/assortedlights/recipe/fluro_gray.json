@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,9 +14,15 @@
     }
   ],
   "key": {
-    "A": "#c:dyes/gray",
-    "G": "#c:glass_blocks",
-    "L": "assortedlights:illumination_tube"
+    "A": {
+      "tag": "c:dyes/gray"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "L": {
+      "item": "assortedlights:illumination_tube"
+    }
   },
   "pattern": [
     "GAG",

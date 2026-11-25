@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:crimson_parquet",
+  "ingredient": {
+    "item": "assortedbuildingblocks:crimson_parquet"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:crimson_parquet_stairs"
   }
 }

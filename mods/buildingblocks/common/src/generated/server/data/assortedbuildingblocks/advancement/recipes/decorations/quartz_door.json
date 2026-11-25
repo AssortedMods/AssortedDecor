@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:quartz_door"
+        "recipe": "assortedbuildingblocks:quartz_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -12,7 +12,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerEntity;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -23,13 +22,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockCollisions;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -45,8 +43,6 @@ public class WallpaperEntity extends HangingEntity {
     public boolean isBlockLeft;
     public boolean isBlockRight;
 
-    public AABB fireboundingBox;
-
     private static final EntityDataAccessor<Boolean> BURNT = SynchedEntityData.<Boolean>defineId(WallpaperEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> WALLPAPER_ID = SynchedEntityData.<Integer>defineId(WallpaperEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> COLOR_RED = SynchedEntityData.<Integer>defineId(WallpaperEntity.class, EntityDataSerializers.INT);
@@ -59,7 +55,6 @@ public class WallpaperEntity extends HangingEntity {
         this.isBlockDown = false;
         this.isBlockLeft = false;
         this.isBlockRight = false;
-        this.fireboundingBox = new AABB(0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D);
     }
 
     public WallpaperEntity(EntityType<? extends WallpaperEntity> type, Level level, BlockPos pos, Direction dir) {
@@ -70,7 +65,7 @@ public class WallpaperEntity extends HangingEntity {
         this(HangeablesEntityTypes.WALLPAPER.get(), world, pos, direction);
         this.setDirection(direction);
 
-        List<Entity> entities = this.level().getEntities(this, this.fireboundingBox);
+        List<Entity> entities = this.level().getEntities(this, this.fireBoundingBox());
 
         for (int i = 0; i < entities.size(); i++) {
             if (entities.get(i) instanceof WallpaperEntity) {
@@ -115,12 +110,10 @@ public class WallpaperEntity extends HangingEntity {
         return new AABB(d0 - d6, d1 - d7, d2 - d8, d0 + d6, d1 + d7, d2 + d8);
     }
 
-    @Override
-    protected void recalculateBoundingBox() {
-        super.recalculateBoundingBox();
-
+    /** A block either way of the wallpaper's middle: the wallpapers it copies, and the fire that burns it. */
+    public AABB fireBoundingBox() {
         Vec3 center = this.getBoundingBox().getCenter();
-        this.fireboundingBox = new AABB(center.x - 1.0D, center.y - 1.0D, center.z - 1.0D, center.x + 1.0D, center.y + 1.0D, center.z + 1.0D);
+        return new AABB(center.x - 1.0D, center.y - 1.0D, center.z - 1.0D, center.x + 1.0D, center.y + 1.0D, center.z + 1.0D);
     }
 
     private double offs(int size) {
@@ -128,7 +121,7 @@ public class WallpaperEntity extends HangingEntity {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+    public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!stack.isEmpty()) {
             if (HangeablesCommonMod.COMMON_CONFIG.dyeWallpapers.get()) {
@@ -151,7 +144,6 @@ public class WallpaperEntity extends HangingEntity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
         builder.define(WALLPAPER_ID, 0);
         builder.define(COLOR_RED, 255);
         builder.define(COLOR_GREEN, 255);
@@ -211,7 +203,7 @@ public class WallpaperEntity extends HangingEntity {
 
     @Override
     public void tick() {
-        if (HangeablesCommonMod.COMMON_CONFIG.wallpapersBurn.get() && level().getBlockStates(this.fireboundingBox.expandTowards(-0.001D, -0.001D, -0.001D)).anyMatch((state) -> state.getBlock() instanceof BaseFireBlock) && !this.getBurned()) {
+        if (HangeablesCommonMod.COMMON_CONFIG.wallpapersBurn.get() && level().getBlockStates(this.fireBoundingBox().expandTowards(-0.001D, -0.001D, -0.001D)).anyMatch((state) -> state.getBlock() instanceof BaseFireBlock) && !this.getBurned()) {
             dyeWallpaper(DyeColor.BLACK, true);
             this.getEntityData().set(BURNT, true);
         }
@@ -236,7 +228,7 @@ public class WallpaperEntity extends HangingEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    public void addAdditionalSaveData(CompoundTag output) {
         super.addAdditionalSaveData(output);
         output.putByte("Facing", (byte) this.getDirection().get2DDataValue());
         output.putInt("Motive", this.getWallpaperID());
@@ -247,14 +239,14 @@ public class WallpaperEntity extends HangingEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    public void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
-        this.getEntityData().set(WALLPAPER_ID, input.getIntOr("Motive", 0));
-        this.getEntityData().set(COLOR_RED, input.getIntOr("Red", 255));
-        this.getEntityData().set(COLOR_GREEN, input.getIntOr("Green", 255));
-        this.getEntityData().set(COLOR_BLUE, input.getIntOr("Blue", 255));
-        this.getEntityData().set(BURNT, input.getBooleanOr("Burnt", false));
-        this.setDirection(Direction.from2DDataValue(input.getByteOr("Facing", (byte) 0)));
+        this.getEntityData().set(WALLPAPER_ID, input.getInt("Motive"));
+        this.getEntityData().set(COLOR_RED, input.contains("Red") ? input.getInt("Red") : 255);
+        this.getEntityData().set(COLOR_GREEN, input.contains("Green") ? input.getInt("Green") : 255);
+        this.getEntityData().set(COLOR_BLUE, input.contains("Blue") ? input.getInt("Blue") : 255);
+        this.getEntityData().set(BURNT, input.getBoolean("Burnt"));
+        this.setDirection(Direction.from2DDataValue(input.getByte("Facing")));
     }
 
     @Override
@@ -282,14 +274,14 @@ public class WallpaperEntity extends HangingEntity {
     }
 
     @Override
-    public void dropItem(ServerLevel level, @Nullable Entity brokenEntity) {
-        if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
+    public void dropItem(@Nullable Entity brokenEntity) {
+        if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
             this.playSound(SoundEvents.WOOL_BREAK, 1.0F, 1.0F);
             if (brokenEntity instanceof Player playerentity && playerentity.getAbilities().instabuild) {
                 return;
             }
 
-            this.spawnAtLocation(level, HangeablesItems.WALLPAPER.get());
+            this.spawnAtLocation(HangeablesItems.WALLPAPER.get());
         }
     }
 

@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:acacia_parquet",
+  "ingredient": {
+    "item": "assortedbuildingblocks:acacia_parquet"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:acacia_parquet_stairs"
   }
 }

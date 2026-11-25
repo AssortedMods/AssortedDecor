@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedcolorizer:colorizer_firepit"
+        "recipe": "assortedcolorizer:colorizer_firepit"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

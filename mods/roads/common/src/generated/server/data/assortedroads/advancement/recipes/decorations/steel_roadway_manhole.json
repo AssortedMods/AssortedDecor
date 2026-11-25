@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedroads:steel_roadway_manhole"
+        "recipe": "assortedroads:steel_roadway_manhole"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

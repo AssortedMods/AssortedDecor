@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:fluted_deepslate_from_cobbled_deepslate_stonecutting"
+        "recipe": "assortedbuildingblocks:fluted_deepslate_from_cobbled_deepslate_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

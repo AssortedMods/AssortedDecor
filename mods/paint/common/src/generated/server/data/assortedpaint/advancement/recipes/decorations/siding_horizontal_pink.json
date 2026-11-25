@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedpaint:siding_horizontal_pink"
+        "recipe": "assortedpaint:siding_horizontal_pink"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

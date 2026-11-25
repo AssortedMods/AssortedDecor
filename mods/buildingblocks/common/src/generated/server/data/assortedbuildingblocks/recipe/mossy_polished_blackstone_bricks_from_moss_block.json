@@ -14,10 +14,15 @@
     }
   ],
   "ingredients": [
-    "minecraft:polished_blackstone_bricks",
-    "minecraft:moss_block"
+    {
+      "item": "minecraft:polished_blackstone_bricks"
+    },
+    {
+      "item": "minecraft:moss_block"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_polished_blackstone_bricks"
   }
 }

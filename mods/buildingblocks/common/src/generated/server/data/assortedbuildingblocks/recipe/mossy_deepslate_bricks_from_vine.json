@@ -14,10 +14,15 @@
     }
   ],
   "ingredients": [
-    "minecraft:deepslate_bricks",
-    "minecraft:vine"
+    {
+      "item": "minecraft:deepslate_bricks"
+    },
+    {
+      "item": "minecraft:vine"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_deepslate_bricks"
   }
 }

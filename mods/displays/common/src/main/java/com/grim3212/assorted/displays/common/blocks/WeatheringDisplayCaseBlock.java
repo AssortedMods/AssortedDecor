@@ -36,7 +36,7 @@ public class WeatheringDisplayCaseBlock extends DisplayCaseBlock implements Weat
             return Optional.empty();
         }
 
-        return Optional.of(DisplaysBlocks.COPPER_DISPLAY_CASES.weathering().pick(this.age.next()).get().withPropertiesOf(state));
+        return Optional.of(DisplaysBlocks.COPPER_DISPLAY_CASES.weathering().pick(CopperFamily.next(this.age)).get().withPropertiesOf(state));
     }
 
     @Override

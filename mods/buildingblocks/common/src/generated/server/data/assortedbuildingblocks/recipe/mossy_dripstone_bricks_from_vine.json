@@ -14,10 +14,15 @@
     }
   ],
   "ingredients": [
-    "assortedbuildingblocks:dripstone_bricks",
-    "minecraft:vine"
+    {
+      "item": "assortedbuildingblocks:dripstone_bricks"
+    },
+    {
+      "item": "minecraft:vine"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_dripstone_bricks"
   }
 }

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:polished_redstone_stairs_from_polished_redstone_stonecutting"
+        "recipe": "assortedbuildingblocks:polished_redstone_stairs_from_polished_redstone_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

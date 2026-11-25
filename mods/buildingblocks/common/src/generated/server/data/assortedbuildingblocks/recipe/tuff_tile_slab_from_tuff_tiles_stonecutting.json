@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:tuff_tiles",
+  "ingredient": {
+    "item": "assortedbuildingblocks:tuff_tiles"
+  },
   "result": {
     "count": 2,
     "id": "assortedbuildingblocks:tuff_tile_slab"

@@ -1,9 +1,8 @@
 package com.grim3212.assorted.hangeables.client.screen;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -40,9 +39,9 @@ public class NeonButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         int i = this.getTextureY(this.isHovered());
-        graphics.blit(RenderPipelines.GUI_TEXTURED, NeonSignScreen.NEON_SIGN_GUI_TEXTURE, this.getX(), this.getY(), (float) (this.texX + (this.changeHoverDir ? 0 : this.width * (i - 1))), (float) (this.texY + (this.changeHoverDir ? this.height * (i - 1) : 0)), this.width, this.height, 256, 256);
+        graphics.blit(NeonSignScreen.NEON_SIGN_GUI_TEXTURE, this.getX(), this.getY(), (float) (this.texX + (this.changeHoverDir ? 0 : this.width * (i - 1))), (float) (this.texY + (this.changeHoverDir ? this.height * (i - 1) : 0)), this.width, this.height, 256, 256);
     }
 
     private int getTextureY(boolean isHovered) {

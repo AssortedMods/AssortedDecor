@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:stone",
+  "ingredient": {
+    "item": "minecraft:stone"
+  },
   "result": {
     "count": 2,
     "id": "assortedbuildingblocks:stone_tile_slab"

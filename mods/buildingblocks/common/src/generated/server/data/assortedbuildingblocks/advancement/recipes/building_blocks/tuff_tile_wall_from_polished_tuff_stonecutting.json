@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:tuff_tile_wall_from_polished_tuff_stonecutting"
+        "recipe": "assortedbuildingblocks:tuff_tile_wall_from_polished_tuff_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

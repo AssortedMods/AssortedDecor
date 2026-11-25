@@ -9,7 +9,7 @@ import com.grim3212.assorted.hangeables.common.network.HangeablesPackets;
 import com.grim3212.assorted.hangeables.config.HangeablesCommonConfig;
 import com.grim3212.assorted.lib.family.Families;
 import com.grim3212.assorted.lib.migration.MovedIds;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class HangeablesCommonMod {
 
@@ -18,7 +18,7 @@ public class HangeablesCommonMod {
     public static void init() {
         Constants.LOG.info(Constants.MOD_NAME + " starting up...");
         Families.join(Constants.MOD_ID, Constants.FAMILY_ID)
-                .icon(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "wallpaper"), 90)
+                .icon(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "wallpaper"), 90)
                 .manualOrder(60);
 
         HangeablesBlocks.init();

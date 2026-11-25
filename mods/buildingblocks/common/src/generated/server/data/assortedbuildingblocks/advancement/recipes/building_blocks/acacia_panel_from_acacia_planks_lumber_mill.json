@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:acacia_panel_from_acacia_planks_lumber_mill"
+        "recipe": "assortedbuildingblocks:acacia_panel_from_acacia_planks_lumber_mill"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

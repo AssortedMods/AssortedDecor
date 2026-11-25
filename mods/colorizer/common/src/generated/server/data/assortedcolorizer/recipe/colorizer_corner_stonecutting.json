@@ -12,8 +12,11 @@
       "part": "assortedcolorizer"
     }
   ],
-  "ingredient": "assortedcolorizer:colorizer",
+  "ingredient": {
+    "item": "assortedcolorizer:colorizer"
+  },
   "result": {
+    "count": 1,
     "id": "assortedcolorizer:colorizer_corner"
   }
 }

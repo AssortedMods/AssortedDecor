@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedgates:garage_panel"
+        "recipe": "assortedgates:garage_panel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

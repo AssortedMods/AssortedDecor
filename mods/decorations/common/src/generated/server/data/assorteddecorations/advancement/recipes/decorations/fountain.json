@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assorteddecorations:fountain"
+        "recipe": "assorteddecorations:fountain"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

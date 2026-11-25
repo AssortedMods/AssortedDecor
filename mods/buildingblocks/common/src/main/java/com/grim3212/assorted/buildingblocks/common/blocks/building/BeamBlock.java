@@ -6,7 +6,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -41,10 +41,10 @@ public class BeamBlock extends Block implements SimpleWaterloggedBlock {
 
     private static final Map<Direction, BooleanProperty> ARMS = Map.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST);
 
-    private static final Map<Direction.Axis, VoxelShape> TOP_CORE = Shapes.rotateHorizontalAxis(Block.box(5, 10, 0, 11, 16, 16));
-    private static final Map<Direction, VoxelShape> TOP_ARM = Shapes.rotateHorizontal(Block.box(5, 10, 0, 11, 16, 5));
-    private static final Map<Direction.Axis, VoxelShape> BOTTOM_CORE = Shapes.rotateHorizontalAxis(Block.box(5, 0, 0, 11, 6, 16));
-    private static final Map<Direction, VoxelShape> BOTTOM_ARM = Shapes.rotateHorizontal(Block.box(5, 0, 0, 11, 6, 5));
+    private static final Map<Direction.Axis, VoxelShape> TOP_CORE = HorizontalShapes.rotateHorizontalAxis(Block.box(5, 10, 0, 11, 16, 16));
+    private static final Map<Direction, VoxelShape> TOP_ARM = HorizontalShapes.rotateHorizontal(Block.box(5, 10, 0, 11, 16, 5));
+    private static final Map<Direction.Axis, VoxelShape> BOTTOM_CORE = HorizontalShapes.rotateHorizontalAxis(Block.box(5, 0, 0, 11, 6, 16));
+    private static final Map<Direction, VoxelShape> BOTTOM_ARM = HorizontalShapes.rotateHorizontal(Block.box(5, 0, 0, 11, 6, 5));
 
     public BeamBlock(Properties props) {
         super(props);
@@ -79,9 +79,9 @@ public class BeamBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbourState, LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
         if (state.getValue(WATERLOGGED)) {
-            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
         return direction.getAxis().isHorizontal() ? joined(state, direction, neighbourState) : state;
     }

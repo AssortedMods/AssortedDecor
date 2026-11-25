@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:stone_tiles",
+  "ingredient": {
+    "item": "assortedbuildingblocks:stone_tiles"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:stone_tile_stairs"
   }
 }

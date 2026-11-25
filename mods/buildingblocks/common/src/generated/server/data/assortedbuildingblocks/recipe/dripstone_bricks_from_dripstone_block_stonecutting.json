@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:dripstone_block",
+  "ingredient": {
+    "item": "minecraft:dripstone_block"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:dripstone_bricks"
   }
 }

@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assorteddecorations:planter_pot"
+        "recipe": "assorteddecorations:planter_pot"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

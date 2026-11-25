@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:cracked_calcite_bricks"
+        "recipe": "assortedbuildingblocks:cracked_calcite_bricks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

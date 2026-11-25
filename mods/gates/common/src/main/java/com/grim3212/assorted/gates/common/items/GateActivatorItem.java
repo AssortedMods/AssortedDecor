@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -44,11 +44,11 @@ public class GateActivatorItem extends Item {
     /** Sounds it, whether or not there is a gate to answer, and starts its cooldown. */
     public void sound(Level level, Player player, ItemStack stack) {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), this.sound.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-        player.getCooldowns().addCooldown(stack, this.cooldown);
+        player.getCooldowns().addCooldown(this, this.cooldown);
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide()) {
             this.sound(level, player, stack);
@@ -57,7 +57,7 @@ public class GateActivatorItem extends Item {
                 gateBlock.setOpen(player, level, found, !level.getBlockState(found).getValue(GateBlock.OPEN));
             }
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
     /**

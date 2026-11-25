@@ -14,17 +14,36 @@
     }
   ],
   "ingredients": [
-    "minecraft:porkchop",
-    "minecraft:porkchop",
-    "minecraft:porkchop",
-    "minecraft:porkchop",
-    "minecraft:porkchop",
-    "minecraft:porkchop",
-    "minecraft:porkchop",
-    "minecraft:porkchop",
-    "minecraft:porkchop"
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "minecraft:porkchop"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:meat_block"
   }
 }

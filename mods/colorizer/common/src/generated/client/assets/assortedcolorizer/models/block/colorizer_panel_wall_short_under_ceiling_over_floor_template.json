@@ -44,7 +44,6 @@
   ],
   "textures": {
     "particle": "assortedcolorizer:block/colorizer",
-    "stored": "assortedcolorizer:block/colorizer",
-    "texture": "assortedcolorizer:block/colorizer"
+    "stored": "assortedcolorizer:block/colorizer"
   }
 }

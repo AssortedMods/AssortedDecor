@@ -7,19 +7,19 @@ import com.grim3212.assorted.hangeables.common.items.HangeablesItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
 import java.util.List;
@@ -47,7 +47,7 @@ final class HangingDecorTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         WallpaperEntity wallpaper = hang(helper, player, HangeablesItems.WALLPAPER.get(), WALL, WallpaperEntity.class);
 
-        interact(player, wallpaper, new ItemStack(Items.DYE.pick(DyeColor.RED)));
+        interact(player, wallpaper, new ItemStack(DyeItem.byColor(DyeColor.RED)));
         helper.assertValueEqual(wallpaper.getWallpaperColor()[0], (DyeColor.RED.getFireworkColor() & 0xFF0000) >> 16, "red in the wallpaper after a red dye");
 
         interact(player, wallpaper, new ItemStack(HangeablesItems.WALLPAPER.get()));
@@ -63,7 +63,7 @@ final class HangingDecorTests {
 
         hang(helper, player, HangeablesItems.WALLPAPER.get(), WALL.east(), WallpaperEntity.class);
         WallpaperEntity second = helper.getEntities(HangeablesEntityTypes.WALLPAPER.get()).stream().filter(entity -> entity != first).findFirst()
-                .orElseThrow(() -> helper.assertionException("the second wallpaper did not hang"));
+                .orElseThrow(() -> new GameTestAssertException("the second wallpaper did not hang"));
         helper.assertTrue(Arrays.equals(second.getWallpaperColor(), first.getWallpaperColor()),
                 "wallpaper hung beside blue wallpaper came out " + Arrays.toString(second.getWallpaperColor()));
         helper.succeed();
@@ -72,7 +72,7 @@ final class HangingDecorTests {
     private static void frameDyesWithARightClick(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         FrameEntity frame = hang(helper, player, HangeablesItems.WOOD_FRAME.get(), WALL, FrameEntity.class);
-        interact(player, frame, new ItemStack(Items.DYE.pick(DyeColor.LIME)));
+        interact(player, frame, new ItemStack(DyeItem.byColor(DyeColor.LIME)));
         helper.assertValueEqual(frame.getFrameColor()[1], (DyeColor.LIME.getFireworkColor() & 0xFF00) >> 8, "green in the frame after a lime dye");
         helper.succeed();
     }
@@ -102,6 +102,6 @@ final class HangingDecorTests {
 
     private static void interact(Player player, Entity entity, ItemStack held) {
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
-        entity.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        entity.interact(player, InteractionHand.MAIN_HAND);
     }
 }

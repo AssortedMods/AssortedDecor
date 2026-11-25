@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "#minecraft:spruce_logs",
+  "ingredient": {
+    "tag": "minecraft:spruce_logs"
+  },
   "result": {
     "count": 32,
     "id": "assortedbuildingblocks:spruce_panel"

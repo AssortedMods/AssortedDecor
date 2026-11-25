@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:polished_calcite",
+  "ingredient": {
+    "item": "assortedbuildingblocks:polished_calcite"
+  },
   "result": {
     "count": 2,
     "id": "assortedbuildingblocks:polished_calcite_slab"

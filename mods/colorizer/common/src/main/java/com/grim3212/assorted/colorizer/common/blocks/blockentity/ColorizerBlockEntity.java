@@ -4,7 +4,6 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.component.DataComponentGetter;
 import com.grim3212.assorted.colorizer.common.properties.ColorizerModelProperties;
 import com.grim3212.assorted.lib.client.model.data.IBlockModelData;
 import com.grim3212.assorted.lib.client.model.data.IModelDataBuilder;
@@ -16,14 +15,13 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import com.grim3212.assorted.colorizer.common.blocks.colorizer.ColorizerFullCubeBlock;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.Tag;
 import org.jetbrains.annotations.NotNull;
 
 public class ColorizerBlockEntity extends BlockEntity implements IBlockEntityWithModelData {
@@ -35,18 +33,20 @@ public class ColorizerBlockEntity extends BlockEntity implements IBlockEntityWit
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        this.storedBlockState = input.read("stored_state", BlockState.CODEC).orElse(Blocks.AIR.defaultBlockState());
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        this.storedBlockState = tag.contains("stored_state", Tag.TAG_COMPOUND)
+                ? NbtUtils.readBlockState(registries.lookupOrThrow(Registries.BLOCK), tag.getCompound("stored_state"))
+                : Blocks.AIR.defaultBlockState();
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (Services.PLATFORM.getRegistry(Registries.BLOCK).contains(this.storedBlockState.getBlock()))
-            output.store("stored_state", BlockState.CODEC, this.storedBlockState);
+            tag.put("stored_state", NbtUtils.writeBlockState(this.storedBlockState));
         else
-            output.store("stored_state", BlockState.CODEC, Blocks.AIR.defaultBlockState());
+            tag.put("stored_state", NbtUtils.writeBlockState(Blocks.AIR.defaultBlockState()));
     }
 
     @Override
@@ -64,11 +64,11 @@ public class ColorizerBlockEntity extends BlockEntity implements IBlockEntityWit
      * so it is not also kept on the block entity.
      */
     @Override
-    protected void applyImplicitComponents(DataComponentGetter components) {
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput components) {
         super.applyImplicitComponents(components);
         CompoundTag data = components.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (data.contains("stored_state")) {
-            this.setStoredBlockState(NbtUtils.readBlockState(BuiltInRegistries.BLOCK, data.getCompoundOrEmpty("stored_state")));
+            this.setStoredBlockState(NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), data.getCompound("stored_state")));
         }
     }
 
@@ -85,7 +85,7 @@ public class ColorizerBlockEntity extends BlockEntity implements IBlockEntityWit
             // rest: relights, recomputes the sky column and sends the state to every client. Server
             // only; a client takes the state from that update.
             if (!level.isClientSide() && getBlockState().getBlock() instanceof ColorizerFullCubeBlock) {
-                final BlockState lit = ColorizerFullCubeBlock.withStoredDampening(getBlockState(), blockState);
+                final BlockState lit = ColorizerFullCubeBlock.withStoredDampening(getBlockState(), blockState, level, worldPosition);
                 if (lit != getBlockState()) {
                     level.setBlock(worldPosition, lit, Block.UPDATE_ALL);
                 }
@@ -95,7 +95,7 @@ public class ColorizerBlockEntity extends BlockEntity implements IBlockEntityWit
             // asked to look again.
             level.getLightEngine().checkBlock(getBlockPos());
             if (!level.isClientSide()) {
-                level.updateNeighborsAt(worldPosition, getBlockState().getBlock(), null);
+                level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
             } else {
                 ClientServices.MODELS.requestModelDataRefresh(this);
             }
@@ -105,7 +105,7 @@ public class ColorizerBlockEntity extends BlockEntity implements IBlockEntityWit
     }
 
     public void setStoredBlockState(String registryName) {
-        this.setStoredBlockState(Services.PLATFORM.getRegistry(Registries.BLOCK).getValue(Identifier.parse(registryName)).orElseGet(() -> Blocks.AIR).defaultBlockState());
+        this.setStoredBlockState(Services.PLATFORM.getRegistry(Registries.BLOCK).getValue(ResourceLocation.parse(registryName)).orElseGet(() -> Blocks.AIR).defaultBlockState());
     }
 
     @Override

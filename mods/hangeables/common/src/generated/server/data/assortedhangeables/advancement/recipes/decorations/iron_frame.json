@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedhangeables:iron_frame"
+        "recipe": "assortedhangeables:iron_frame"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

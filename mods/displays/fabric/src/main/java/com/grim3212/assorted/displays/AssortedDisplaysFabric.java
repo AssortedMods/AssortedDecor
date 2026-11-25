@@ -34,8 +34,8 @@ public class AssortedDisplaysFabric implements ModInitializer {
      */
     private static void registerCopperDisplayCaseOxidation() {
         DisplaysBlocks.COPPER_DISPLAY_CASES.weathering().progressMapping((from, to) ->
-                OxidizableBlocksRegistry.registerNextStage(from.get(), to.get()));
+                OxidizableBlocksRegistry.registerOxidizableBlockPair(from.get(), to.get()));
         DisplaysBlocks.COPPER_DISPLAY_CASES.zipUnwaxedWaxed((unwaxed, waxed) ->
-                OxidizableBlocksRegistry.registerWaxable(unwaxed.get(), waxed.get()));
+                OxidizableBlocksRegistry.registerWaxableBlockPair(unwaxed.get(), waxed.get()));
     }
 }

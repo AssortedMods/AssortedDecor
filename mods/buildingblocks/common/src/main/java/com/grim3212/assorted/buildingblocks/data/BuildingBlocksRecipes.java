@@ -6,23 +6,22 @@ import com.grim3212.assorted.buildingblocks.common.blocks.BuildingBlocksBlocks;
 import com.grim3212.assorted.buildingblocks.common.items.BuildingBlocksItems;
 import com.grim3212.assorted.lib.core.conditions.ConditionalRecipeProvider;
 import com.grim3212.assorted.lib.util.LibCommonTags;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.SingleItemRecipeBuilder;
-import net.minecraft.data.worldgen.BootstrapContext;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
+
+import java.util.concurrent.CompletableFuture;
 
 public class BuildingBlocksRecipes extends ConditionalRecipeProvider {
 
-    public BuildingBlocksRecipes(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
-        super(recipes, advancements, Constants.MOD_ID);
+    public BuildingBlocksRecipes(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(output, registries, Constants.MOD_ID);
     }
 
     @Override
@@ -41,22 +40,19 @@ public class BuildingBlocksRecipes extends ConditionalRecipeProvider {
 
         SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.STONE), RecipeCategory.DECORATIONS, BuildingBlocksBlocks.DECORATIVE_STONE.get(), 1).unlockedBy("has_stone", has(Blocks.STONE)).save(this.output, key("decorative_path_stonecutting"));
 
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.DECORATIONS, BuildingBlocksItems.CHAIN_LINK.get(), 4).define('X', LibCommonTags.Items.INGOTS_IRON).define('N', LibCommonTags.Items.NUGGETS_IRON).pattern(" N ").pattern("NXN").pattern(" N ").unlockedBy("has_ingot", has(LibCommonTags.Items.INGOTS_IRON)).save(this.output);
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.DECORATIONS, BuildingBlocksBlocks.CHAIN_LINK_FENCE.get(), 8).define('X', BuildingBlocksItems.CHAIN_LINK.get()).pattern("XXX").pattern("XXX").unlockedBy("has_chain_link", has(BuildingBlocksItems.CHAIN_LINK.get())).save(this.output);
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.DECORATIONS, BuildingBlocksBlocks.QUARTZ_DOOR.get(), 3).define('X', Items.QUARTZ).pattern("XX").pattern("XX").pattern("XX").unlockedBy("has_quartz", has(Items.QUARTZ)).save(this.output);
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.DECORATIONS, BuildingBlocksBlocks.GLASS_DOOR.get(), 3).define('X', LibCommonTags.Items.GLASS).pattern("XX").pattern("XX").pattern("XX").unlockedBy("has_glass", has(LibCommonTags.Items.GLASS)).save(this.output);
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.DECORATIONS, BuildingBlocksBlocks.CHAIN_LINK_DOOR.get(), 3).define('X', BuildingBlocksItems.CHAIN_LINK.get()).pattern("XX").pattern("XX").pattern("XX").unlockedBy("has_chain_link", has(BuildingBlocksItems.CHAIN_LINK.get())).save(this.output);
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.DECORATIONS, BuildingBlocksBlocks.STEEL_DOOR.get(), 3).define('X', BuildingBlocksTags.Items.INGOTS_STEEL).pattern("XX").pattern("XX").pattern("XX").unlockedBy("has_steel", has(BuildingBlocksTags.Items.INGOTS_STEEL)).save(this.output, key(BuildingBlocksBlocks.STEEL_DOOR.getId().getPath()));
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.DECORATIONS, BuildingBlocksItems.CHAIN_LINK.get(), 4).define('X', BuildingBlocksTags.Items.INGOTS_STEEL).define('N', BuildingBlocksTags.Items.NUGGETS_STEEL).pattern(" N ").pattern("NXN").pattern(" N ").unlockedBy("has_ingot", has(BuildingBlocksTags.Items.INGOTS_STEEL)).save(this.output, key("chain_link_steel"));
-        ShapedRecipeBuilder.shaped(this.items, RecipeCategory.DECORATIONS, BuildingBlocksItems.CHAIN_LINK.get(), 4).define('X', BuildingBlocksTags.Items.INGOTS_ALUMINUM).define('N', BuildingBlocksTags.Items.NUGGETS_ALUMINUM).pattern(" N ").pattern("NXN").pattern(" N ").unlockedBy("has_ingot", has(BuildingBlocksTags.Items.INGOTS_ALUMINUM)).save(this.output, key("chain_link_aluminum"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BuildingBlocksItems.CHAIN_LINK.get(), 4).define('X', LibCommonTags.Items.INGOTS_IRON).define('N', LibCommonTags.Items.NUGGETS_IRON).pattern(" N ").pattern("NXN").pattern(" N ").unlockedBy("has_ingot", has(LibCommonTags.Items.INGOTS_IRON)).save(this.output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BuildingBlocksBlocks.CHAIN_LINK_FENCE.get(), 8).define('X', BuildingBlocksItems.CHAIN_LINK.get()).pattern("XXX").pattern("XXX").unlockedBy("has_chain_link", has(BuildingBlocksItems.CHAIN_LINK.get())).save(this.output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BuildingBlocksBlocks.QUARTZ_DOOR.get(), 3).define('X', Items.QUARTZ).pattern("XX").pattern("XX").pattern("XX").unlockedBy("has_quartz", has(Items.QUARTZ)).save(this.output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BuildingBlocksBlocks.GLASS_DOOR.get(), 3).define('X', LibCommonTags.Items.GLASS).pattern("XX").pattern("XX").pattern("XX").unlockedBy("has_glass", has(LibCommonTags.Items.GLASS)).save(this.output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BuildingBlocksBlocks.CHAIN_LINK_DOOR.get(), 3).define('X', BuildingBlocksItems.CHAIN_LINK.get()).pattern("XX").pattern("XX").pattern("XX").unlockedBy("has_chain_link", has(BuildingBlocksItems.CHAIN_LINK.get())).save(this.output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BuildingBlocksBlocks.STEEL_DOOR.get(), 3).define('X', BuildingBlocksTags.Items.INGOTS_STEEL).pattern("XX").pattern("XX").pattern("XX").unlockedBy("has_steel", has(BuildingBlocksTags.Items.INGOTS_STEEL)).save(this.output, key(BuildingBlocksBlocks.STEEL_DOOR.getId().getPath()));
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BuildingBlocksItems.CHAIN_LINK.get(), 4).define('X', BuildingBlocksTags.Items.INGOTS_STEEL).define('N', BuildingBlocksTags.Items.NUGGETS_STEEL).pattern(" N ").pattern("NXN").pattern(" N ").unlockedBy("has_ingot", has(BuildingBlocksTags.Items.INGOTS_STEEL)).save(this.output, key("chain_link_steel"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BuildingBlocksItems.CHAIN_LINK.get(), 4).define('X', BuildingBlocksTags.Items.INGOTS_ALUMINUM).define('N', BuildingBlocksTags.Items.NUGGETS_ALUMINUM).pattern(" N ").pattern("NXN").pattern(" N ").unlockedBy("has_ingot", has(BuildingBlocksTags.Items.INGOTS_ALUMINUM)).save(this.output, key("chain_link_aluminum"));
 
-        new BuildingBlockRecipes(this.items, this.output).build();
+        new BuildingBlockRecipes(this.output).build();
     }
 
-    /**
-     * Recipes are addressed by {@code ResourceKey<Recipe<?>>} rather than a raw id now.
-     */
-    private static ResourceKey<Recipe<?>> key(String path) {
-        return ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(Constants.MOD_ID, path));
+    private static ResourceLocation key(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, path);
     }
 }

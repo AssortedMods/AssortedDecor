@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:sandstone_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:sandstone_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:sandstone_brick_stairs"
   }
 }

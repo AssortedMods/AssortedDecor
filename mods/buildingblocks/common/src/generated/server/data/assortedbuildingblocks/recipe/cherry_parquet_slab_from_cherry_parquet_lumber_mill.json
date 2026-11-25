@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:cherry_parquet",
+  "ingredient": {
+    "item": "assortedbuildingblocks:cherry_parquet"
+  },
   "result": {
     "count": 2,
     "id": "assortedbuildingblocks:cherry_parquet_slab"

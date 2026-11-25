@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:diamond_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:diamond_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:diamond_brick_stairs"
   }
 }

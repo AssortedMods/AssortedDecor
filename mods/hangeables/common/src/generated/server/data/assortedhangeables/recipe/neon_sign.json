@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,9 +14,15 @@
     }
   ],
   "key": {
-    "C": "#c:dusts/redstone",
-    "G": "#minecraft:planks",
-    "X": "#c:obsidians"
+    "C": {
+      "tag": "c:dusts/redstone"
+    },
+    "G": {
+      "tag": "minecraft:planks"
+    },
+    "X": {
+      "tag": "c:obsidians"
+    }
   },
   "pattern": [
     "XXX",

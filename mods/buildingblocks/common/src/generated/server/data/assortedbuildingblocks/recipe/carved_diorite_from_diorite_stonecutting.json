@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:diorite",
+  "ingredient": {
+    "item": "minecraft:diorite"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:carved_diorite"
   }
 }

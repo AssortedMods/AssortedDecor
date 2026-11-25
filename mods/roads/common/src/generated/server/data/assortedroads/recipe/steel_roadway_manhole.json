@@ -10,6 +10,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "fabric:tags_populated",
@@ -24,14 +25,19 @@
     }
   ],
   "key": {
-    "M": "#c:ingots/steel",
-    "X": "assortedroads:roadway"
+    "M": {
+      "tag": "c:ingots/steel"
+    },
+    "X": {
+      "item": "assortedroads:roadway"
+    }
   },
   "pattern": [
     "M",
     "X"
   ],
   "result": {
+    "count": 1,
     "id": "assortedroads:roadway_manhole"
   }
 }

@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,9 +14,15 @@
     }
   ],
   "key": {
-    "A": "#c:ingots/iron",
-    "G": "#c:glass_panes",
-    "L": "assortedlights:illumination_tube"
+    "A": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "tag": "c:glass_panes"
+    },
+    "L": {
+      "item": "assortedlights:illumination_tube"
+    }
   },
   "pattern": [
     "GGG",

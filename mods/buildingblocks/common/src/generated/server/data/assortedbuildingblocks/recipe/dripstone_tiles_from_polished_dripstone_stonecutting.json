@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:polished_dripstone",
+  "ingredient": {
+    "item": "assortedbuildingblocks:polished_dripstone"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:dripstone_tiles"
   }
 }

@@ -1,5 +1,6 @@
 package com.grim3212.assorted.lights.gametest;
 
+import com.grim3212.assorted.lib.test.TestSupport;
 import com.grim3212.assorted.lights.common.blocks.LightsBlocks;
 import com.grim3212.assorted.lights.common.blocks.FluroBlock;
 import com.grim3212.assorted.lights.common.blocks.IlluminationTubeBlock;
@@ -50,7 +51,7 @@ final class LightTests {
             at.put(color, rel);
             i++;
         }
-        helper.runBeforeTestEnd(() -> at.values().forEach(rel -> helper.setBlock(rel, Blocks.AIR)));
+        TestSupport.whenTestEnds(helper, () -> at.values().forEach(rel -> helper.setBlock(rel, Blocks.AIR)));
 
         at.forEach((color, rel) -> helper.assertValueEqual(lightEmission(helper, rel), 15,
                 "the " + color.getName() + " fluro block did not claim to emit light"));
@@ -101,7 +102,7 @@ final class LightTests {
         helper.setBlock(tube, LightsBlocks.ILLUMINATION_TUBE.get().defaultBlockState().setValue(IlluminationTubeBlock.FACING, Direction.UP));
         helper.setBlock(plate, LightsBlocks.ILLUMINATION_PLATE.get().defaultBlockState().setValue(IlluminationTubeBlock.FACING, Direction.UP));
 
-        helper.runBeforeTestEnd(() -> {
+        TestSupport.whenTestEnds(helper, () -> {
             helper.setBlock(tube, Blocks.AIR);
             helper.setBlock(plate, Blocks.AIR);
         });

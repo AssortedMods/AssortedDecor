@@ -12,8 +12,11 @@
       "part": "assortedroads"
     }
   ],
-  "ingredient": "#c:stones",
+  "ingredient": {
+    "tag": "c:stones"
+  },
   "result": {
+    "count": 1,
     "id": "assortedroads:sidewalk"
   }
 }

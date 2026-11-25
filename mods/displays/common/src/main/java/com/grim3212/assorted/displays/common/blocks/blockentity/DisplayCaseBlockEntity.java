@@ -9,17 +9,16 @@ import com.grim3212.assorted.lib.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Containers;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 /** The nine slots every display case shares. No menu, and a slot never holds more than one item. */
@@ -125,27 +124,26 @@ public class DisplayCaseBlockEntity extends BlockEntity implements IInventoryBlo
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        this.storageHandler.deserialize(input.childOrEmpty("Inventory"));
-        this.customName = parseCustomNameSafe(input, "CustomName");
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        this.storageHandler.deserialize(tag.getCompound("Inventory"), registries);
+        this.customName = tag.contains("CustomName", Tag.TAG_STRING) ? parseCustomNameSafe(tag.getString("CustomName"), registries) : null;
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        this.storageHandler.serialize(output.child("Inventory"));
-        output.storeNullable("CustomName", ComponentSerialization.CODEC, this.customName);
-    }
-
-    /** Here rather than {@code affectNeighborsAfterRemoval}, which runs after the block entity is gone. */
-    @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        super.preRemoveSideEffects(pos, state);
-
-        if (this.level != null) {
-            StorageUtil.dropContents(this.level, pos, this.storageHandler);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        CompoundTag inventory = new CompoundTag();
+        this.storageHandler.serialize(inventory, registries);
+        tag.put("Inventory", inventory);
+        if (this.customName != null) {
+            tag.putString("CustomName", Component.Serializer.toJson(this.customName, registries));
         }
+    }
+
+    /** What was on show, dropped by {@code DisplayCaseBlock#onRemove} while this still exists. */
+    public void onBlockRemoved(Level level, BlockPos pos) {
+        StorageUtil.dropContents(level, pos, this.storageHandler);
     }
 
     @Override

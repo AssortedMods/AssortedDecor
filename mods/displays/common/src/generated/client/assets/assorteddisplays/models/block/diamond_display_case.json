@@ -69,6 +69,7 @@
       ]
     }
   ],
+  "render_type": "minecraft:translucent",
   "textures": {
     "all": "assorteddisplays:block/diamond_display_case",
     "particle": "assorteddisplays:block/diamond_display_case",

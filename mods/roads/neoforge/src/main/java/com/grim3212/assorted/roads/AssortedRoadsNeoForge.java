@@ -17,6 +17,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.data.DataGenerator;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -28,35 +30,25 @@ public class AssortedRoadsNeoForge {
      * into the {@code @Mod} constructor instead.
      */
     public AssortedRoadsNeoForge(IEventBus modBus, ModContainer modContainer) {
-        modBus.addListener(this::gatherServerData);
-        modBus.addListener(this::gatherClientData);
+        modBus.addListener(this::gatherData);
 
         RoadsCommonMod.init();
     }
 
-    /**
-     * Server datagen. The server and client halves are separate events; if the wrong one runs, the
-     * build still succeeds, with "All providers took: 0 ms".
-     */
-    private void gatherServerData(final GatherDataEvent.Server event) {
-        PackOutput packOutput = event.getGenerator().getPackOutput();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getWorldLookupProvider();
+    /** One event for both halves; the data run's --server and --client flags pick which providers run. */
+    private void gatherData(final GatherDataEvent event) {
+        DataGenerator generator = event.getGenerator();
+        PackOutput packOutput = generator.getPackOutput();
+        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+        ExistingFileHelper fileHelper = event.getExistingFileHelper();
 
         ForgeRegistryEntries.of(Constants.MOD_ID).recipes(RoadsRecipes::new).blockLoot(RoadsBlockLoot::new).addTo(event);
-        ForgeBlockTagProvider blockTagProvider = event.addProvider(new ForgeBlockTagProvider(packOutput, lookupProvider, Constants.MOD_ID, new RoadsBlockTagProvider(packOutput, lookupProvider)));
-        event.addProvider(new ForgeItemTagProvider(packOutput, lookupProvider, blockTagProvider.contentsGetter(), Constants.MOD_ID, new RoadsItemTagProvider(packOutput, lookupProvider, blockTagProvider.contentsGetter())));
-    }
+        ForgeBlockTagProvider blockTagProvider = generator.addProvider(event.includeServer(), new ForgeBlockTagProvider(packOutput, lookupProvider, Constants.MOD_ID, fileHelper, new RoadsBlockTagProvider(packOutput, lookupProvider)));
+        generator.addProvider(event.includeServer(), new ForgeItemTagProvider(packOutput, lookupProvider, blockTagProvider.contentsGetter(), Constants.MOD_ID, fileHelper, new RoadsItemTagProvider(packOutput, lookupProvider, blockTagProvider.contentsGetter())));
 
-    /**
-     * Client datagen: block states and models, item models and the lang file. The two model
-     * providers split the mod between them so they never write the same file.
-     */
-    private void gatherClientData(final GatherDataEvent.Client event) {
-        PackOutput packOutput = event.getGenerator().getPackOutput();
-
-        event.addProvider(new RoadsBlockstateProvider(packOutput));
-        event.addProvider(new RoadsItemModelProvider(packOutput));
-        event.addProvider(new RoadsLanguageProvider(packOutput));
-        event.addProvider(new RoadsManualProvider(packOutput));
+        generator.addProvider(event.includeClient(), new RoadsBlockstateProvider(packOutput, fileHelper));
+        generator.addProvider(event.includeClient(), new RoadsItemModelProvider(packOutput, fileHelper));
+        generator.addProvider(event.includeClient(), new RoadsLanguageProvider(packOutput));
+        generator.addProvider(event.includeClient(), new RoadsManualProvider(packOutput));
     }
 }

@@ -14,7 +14,9 @@
     }
   ],
   "key": {
-    "G": "assortedgates:gate_grating"
+    "G": {
+      "item": "assortedgates:gate_grating"
+    }
   },
   "pattern": [
     "G",
@@ -22,6 +24,7 @@
     "G"
   ],
   "result": {
+    "count": 1,
     "id": "assortedgates:castle_gate"
   }
 }

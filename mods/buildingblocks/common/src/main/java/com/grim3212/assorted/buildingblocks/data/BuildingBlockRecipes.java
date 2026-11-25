@@ -10,10 +10,9 @@ import com.grim3212.assorted.buildingblocks.common.blocks.building.WoodSet;
 import com.grim3212.assorted.buildingblocks.common.crafting.LumberMillRecipe;
 import com.grim3212.assorted.lib.registry.IRegistryObject;
 import com.grim3212.assorted.lib.util.LibCommonTags;
-import net.minecraft.advancements.predicates.ItemPredicate;
-import net.minecraft.advancements.triggers.Criterion;
-import net.minecraft.advancements.triggers.InventoryChangeTrigger;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
@@ -23,14 +22,12 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.recipes.SingleItemRecipeBuilder;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -49,16 +46,14 @@ final class BuildingBlockRecipes {
 
     private static final RecipeCategory CATEGORY = RecipeCategory.BUILDING_BLOCKS;
 
-    private final HolderGetter<Item> items;
     private final RecipeOutput output;
 
-    BuildingBlockRecipes(HolderGetter<Item> items, RecipeOutput output) {
-        this.items = items;
+    BuildingBlockRecipes(RecipeOutput output) {
         this.output = output;
     }
 
     void build() {
-        this.save(ShapedRecipeBuilder.shaped(this.items, RecipeCategory.DECORATIONS, BuildingBlocksBlocks.LUMBER_MILL.get()).define('I', LibCommonTags.Items.INGOTS_IRON).define('#', ItemTags.PLANKS)
+        this.save(ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BuildingBlocksBlocks.LUMBER_MILL.get()).define('I', LibCommonTags.Items.INGOTS_IRON).define('#', ItemTags.PLANKS)
                 .pattern(" I ").pattern("###").unlockedBy("has_planks", has(ItemTags.PLANKS)), name(BuildingBlocksBlocks.LUMBER_MILL.get()));
 
         this.stonecutAll(Blocks.GLOWSTONE, BuildingBlocks.GLOWSTONE_BRICKS);
@@ -71,20 +66,20 @@ final class BuildingBlockRecipes {
         this.stonecutAll(Blocks.BRICKS, BuildingBlocks.BASKETWEAVE_BRICKS, BuildingBlocks.HERRINGBONE_BRICKS);
         this.stonecut(BuildingBlocks.IRON_BEAM.get(), Items.IRON_INGOT, 1);
 
-        this.save(ShapedRecipeBuilder.shaped(this.items, CATEGORY, BuildingBlocks.REINFORCED_COBBLESTONE.get()).define('I', LibCommonTags.Items.INGOTS_IRON).define('C', Blocks.COBBLESTONE)
+        this.save(ShapedRecipeBuilder.shaped(CATEGORY, BuildingBlocks.REINFORCED_COBBLESTONE.get()).define('I', LibCommonTags.Items.INGOTS_IRON).define('C', Blocks.COBBLESTONE)
                 .pattern(" I ").pattern("ICI").pattern(" I ").unlockedBy("has_iron", has(LibCommonTags.Items.INGOTS_IRON)), name(BuildingBlocks.REINFORCED_COBBLESTONE.get()));
-        this.save(ShapedRecipeBuilder.shaped(this.items, CATEGORY, BuildingBlocks.FRAMED_COBBLESTONE.get()).define('S', LibCommonTags.Items.RODS_WOODEN).define('C', Blocks.COBBLESTONE)
+        this.save(ShapedRecipeBuilder.shaped(CATEGORY, BuildingBlocks.FRAMED_COBBLESTONE.get()).define('S', LibCommonTags.Items.RODS_WOODEN).define('C', Blocks.COBBLESTONE)
                 .pattern(" S ").pattern("SCS").pattern(" S ").unlockedBy("has_cobblestone", has(Blocks.COBBLESTONE)), name(BuildingBlocks.FRAMED_COBBLESTONE.get()));
         Block checkered = BuildingBlocks.CHECKERED_STONE.get();
-        this.save(ShapedRecipeBuilder.shaped(this.items, CATEGORY, checkered, 4).define('L', Blocks.CALCITE).define('D', Blocks.COBBLED_DEEPSLATE)
+        this.save(ShapedRecipeBuilder.shaped(CATEGORY, checkered, 4).define('L', Blocks.CALCITE).define('D', Blocks.COBBLED_DEEPSLATE)
                 .pattern("LD").pattern("DL").unlockedBy("has_calcite", has(Blocks.CALCITE)), name(checkered));
 
         BuildingBlocks.stones().forEach(this::stone);
         BuildingBlocks.woods().forEach(this::wood);
         BuildingBlocks.woods().forEach(this::vanillaWood);
 
-        this.save(ShapelessRecipeBuilder.shapeless(this.items, CATEGORY, BuildingBlocks.MEAT_BLOCK.get()).requires(Items.PORKCHOP, 9).unlockedBy("has_porkchop", has(Items.PORKCHOP)), name(BuildingBlocks.MEAT_BLOCK.get()));
-        this.save(ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.FOOD, Items.PORKCHOP, 9).requires(BuildingBlocks.MEAT_BLOCK.get()).unlockedBy("has_meat_block", has(BuildingBlocks.MEAT_BLOCK.get())), "porkchop_from_meat_block");
+        this.save(ShapelessRecipeBuilder.shapeless(CATEGORY, BuildingBlocks.MEAT_BLOCK.get()).requires(Items.PORKCHOP, 9).unlockedBy("has_porkchop", has(Items.PORKCHOP)), name(BuildingBlocks.MEAT_BLOCK.get()));
+        this.save(ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, Items.PORKCHOP, 9).requires(BuildingBlocks.MEAT_BLOCK.get()).unlockedBy("has_meat_block", has(BuildingBlocks.MEAT_BLOCK.get())), "porkchop_from_meat_block");
 
         // A block's slab, stairs and wall also come off the cutter from the block itself.
         for (Map.Entry<IRegistryObject<Block>, CutShapes> entry : BuildingBlocks.cuts().entrySet()) {
@@ -111,7 +106,7 @@ final class BuildingBlockRecipes {
             this.mossy(bricks.mossy().get(), bricks.plain().get());
         }
         if (ours(bricks.cracked().get())) {
-            this.save(SimpleCookingRecipeBuilder.smelting(Ingredient.of(bricks.plain().get()), CATEGORY, CookingBookCategory.BLOCKS, bricks.cracked().get(), 0.1F, 200)
+            this.save(SimpleCookingRecipeBuilder.smelting(Ingredient.of(bricks.plain().get()), CATEGORY, bricks.cracked().get(), 0.1F, 200)
                     .unlockedBy(hasName(bricks.plain().get()), has(bricks.plain().get())), name(bricks.cracked().get()));
         }
     }
@@ -139,7 +134,6 @@ final class BuildingBlockRecipes {
 
         this.mill(planks, logs, planksPerLog(wood));
         this.mill(vanilla("stripped_" + log), vanilla(log), 1);
-        this.mill(vanilla(name + "_shelf"), vanilla("stripped_" + log), 1);
         if (!bamboo) {
             String bark = name + (nether ? "_hyphae" : "_wood");
             this.mill(vanilla("stripped_" + bark), vanilla(bark), 1);
@@ -193,7 +187,7 @@ final class BuildingBlockRecipes {
 
     /** Every log, wood and stripped form of it, as vanilla's planks recipe takes. */
     private static TagKey<Item> logs(WoodSet wood) {
-        return TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace(wood == BuildingBlocks.BAMBOO ? "bamboo_blocks" : logName(wood) + "s"));
+        return TagKey.create(Registries.ITEM, ResourceLocation.withDefaultNamespace(wood == BuildingBlocks.BAMBOO ? "bamboo_blocks" : logName(wood) + "s"));
     }
 
     private static int planksPerLog(WoodSet wood) {
@@ -201,12 +195,12 @@ final class BuildingBlockRecipes {
     }
 
     private static Item vanilla(String path) {
-        return BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(path)).orElseThrow(() -> new IllegalStateException("no minecraft:" + path));
+        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.withDefaultNamespace(path)).orElseThrow(() -> new IllegalStateException("no minecraft:" + path));
     }
 
     private void mossy(Block result, Block base) {
-        this.save(ShapelessRecipeBuilder.shapeless(this.items, CATEGORY, result).requires(base).requires(Items.VINE).unlockedBy("has_vine", has(Items.VINE)), name(result) + "_from_vine");
-        this.save(ShapelessRecipeBuilder.shapeless(this.items, CATEGORY, result).requires(base).requires(Items.MOSS_BLOCK).unlockedBy("has_moss_block", has(Items.MOSS_BLOCK)), name(result) + "_from_moss_block");
+        this.save(ShapelessRecipeBuilder.shapeless(CATEGORY, result).requires(base).requires(Items.VINE).unlockedBy("has_vine", has(Items.VINE)), name(result) + "_from_vine");
+        this.save(ShapelessRecipeBuilder.shapeless(CATEGORY, result).requires(base).requires(Items.MOSS_BLOCK).unlockedBy("has_moss_block", has(Items.MOSS_BLOCK)), name(result) + "_from_moss_block");
     }
 
     @SafeVarargs
@@ -234,7 +228,7 @@ final class BuildingBlockRecipes {
     }
 
     private void mill(ItemLike result, TagKey<Item> base, int count) {
-        this.save(new SingleItemRecipeBuilder(CATEGORY, LumberMillRecipe::new, Ingredient.of(this.items.getOrThrow(base)), result, count)
+        this.save(new SingleItemRecipeBuilder(CATEGORY, LumberMillRecipe::new, Ingredient.of(base), result, count)
                 .unlockedBy("has_" + base.location().getPath(), has(base)), name(result) + "_from_" + base.location().getPath() + "_lumber_mill");
     }
 
@@ -244,8 +238,8 @@ final class BuildingBlockRecipes {
     }
 
     private void save(RecipeBuilder builder, String path) {
-        Identifier id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, path);
-        builder.save(this.output, ResourceKey.create(Registries.RECIPE, id));
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, path);
+        builder.save(this.output, id);
     }
 
     private static boolean ours(Block block) {
@@ -260,8 +254,8 @@ final class BuildingBlockRecipes {
         return InventoryChangeTrigger.TriggerInstance.hasItems(item);
     }
 
-    private Criterion<InventoryChangeTrigger.TriggerInstance> has(TagKey<Item> tag) {
-        return InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(this.items, tag));
+    private static Criterion<InventoryChangeTrigger.TriggerInstance> has(TagKey<Item> tag) {
+        return InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(tag));
     }
 
     private static String hasName(ItemLike item) {

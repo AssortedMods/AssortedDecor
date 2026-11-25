@@ -6,22 +6,24 @@ import com.google.common.collect.Sets;
 import com.grim3212.assorted.lib.client.model.IModelBuilder;
 import com.grim3212.assorted.lib.client.model.TransformUtil;
 import com.grim3212.assorted.lib.client.model.UnbakedGeometryHelper;
+import com.grim3212.assorted.lib.client.model.RenderTypeGroup;
 import com.grim3212.assorted.lib.client.model.loaders.SimpleModelSpecification;
 import com.grim3212.assorted.lib.client.model.loaders.context.IModelBakingContext;
-import com.grim3212.assorted.lib.client.model.renderable.CompositeModelRenderable;
 import com.grim3212.assorted.lib.client.model.vertices.QuadBakingVertexConsumer;
-import com.grim3212.assorted.lib.client.texture.UnitTextureAtlasSprite;
 import com.mojang.math.Transformation;
 import joptsimple.internal.Strings;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
 import org.apache.commons.lang3.tuple.Pair;
@@ -40,7 +42,7 @@ import java.util.stream.Stream;
 
 /**
  * A model loaded from an OBJ file: positions, texture coordinates, normals and colours. The
- * {@link ObjMaterialLibrary} also accepts {@link Identifier} textures (non-standard).
+ * {@link ObjMaterialLibrary} also accepts {@link ResourceLocation} textures (non-standard).
  */
 public class ObjModelCopy extends SimpleModelSpecification<ObjModelCopy> {
     private static final Logger LOGGER = LogManager.getLogger();
@@ -64,11 +66,7 @@ public class ObjModelCopy extends SimpleModelSpecification<ObjModelCopy> {
     @Nullable
     public final String mtlOverride;
 
-    public final Identifier modelLocation;
-
-    // Start Changes
-    private TextureAtlasSprite texture;
-    // End Changes
+    public final ResourceLocation modelLocation;
 
     private final Map<String, String> deprecationWarnings;
 
@@ -112,9 +110,9 @@ public class ObjModelCopy extends SimpleModelSpecification<ObjModelCopy> {
         if (materialLibraryOverrideLocation != null) {
             String lib = materialLibraryOverrideLocation;
             if (lib.contains(":"))
-                mtllib = ColorizerObjModel.Loader.INSTANCE.loadMaterialLibrary(Identifier.parse(lib));
+                mtllib = ColorizerObjModel.Loader.INSTANCE.loadMaterialLibrary(ResourceLocation.parse(lib));
             else
-                mtllib = ColorizerObjModel.Loader.INSTANCE.loadMaterialLibrary(Identifier.fromNamespaceAndPath(modelDomain, modelPath + lib));
+                mtllib = ColorizerObjModel.Loader.INSTANCE.loadMaterialLibrary(ResourceLocation.fromNamespaceAndPath(modelDomain, modelPath + lib));
         }
 
         String[] line;
@@ -127,9 +125,9 @@ public class ObjModelCopy extends SimpleModelSpecification<ObjModelCopy> {
 
                     String lib = line[1];
                     if (lib.contains(":"))
-                        mtllib = ColorizerObjModel.Loader.INSTANCE.loadMaterialLibrary(Identifier.parse(lib));
+                        mtllib = ColorizerObjModel.Loader.INSTANCE.loadMaterialLibrary(ResourceLocation.parse(lib));
                     else
-                        mtllib = ColorizerObjModel.Loader.INSTANCE.loadMaterialLibrary(Identifier.fromNamespaceAndPath(modelDomain, modelPath + lib));
+                        mtllib = ColorizerObjModel.Loader.INSTANCE.loadMaterialLibrary(ResourceLocation.fromNamespaceAndPath(modelDomain, modelPath + lib));
                     break;
                 }
 
@@ -296,26 +294,27 @@ public class ObjModelCopy extends SimpleModelSpecification<ObjModelCopy> {
         };
     }
 
-    // Start Changes
-    public ObjModelCopy setTexture(TextureAtlasSprite sprite) {
-        this.texture = sprite;
-        return this;
-    }
-
-    public TextureAtlasSprite getTexture() {
-        if (this.texture != null) {
-            return this.texture;
-        }
-        return null;
-    }
-    // End Changes
-
     @Override
-    protected void addQuads(IModelBakingContext owner, IModelBuilder<?> modelBuilder, ModelBaker bakery, ModelState modelTransform, Identifier modelLocation) {
-        for (var entry : deprecationWarnings.entrySet())
-            LOGGER.warn("Model \"" + modelLocation + "\" is using the deprecated \"" + entry.getKey() + "\" field in its OBJ model instead of \"" + entry.getValue() + "\". This field will be removed in 1.20.");
+    protected void addQuads(IModelBakingContext owner, IModelBuilder<?> modelBuilder, ModelBaker bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform) {
+        addQuads(owner, modelBuilder, spriteGetter, modelTransform, null);
+    }
 
-        parts.values().stream().forEach(part -> part.addQuads(owner, modelBuilder, bakery, modelTransform, modelLocation));
+    private void addQuads(IModelBakingContext owner, IModelBuilder<?> modelBuilder, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, @Nullable TextureAtlasSprite texture) {
+        for (var entry : deprecationWarnings.entrySet())
+            LOGGER.warn("Model \"" + this.modelLocation + "\" is using the deprecated \"" + entry.getKey() + "\" field in its OBJ model instead of \"" + entry.getValue() + "\". This field will be removed in 1.20.");
+
+        parts.values().stream().forEach(part -> part.addQuads(owner, modelBuilder, spriteGetter, modelTransform, texture));
+    }
+
+    /**
+     * Bakes this model with every face drawn in {@code texture}, which is also the particle. The parsed
+     * model is shared by every colorizer naming the same .obj file and is baked from several chunk
+     * building threads at once, so the texture is handed through rather than stored on it.
+     */
+    public BakedModel bakeRetextured(IModelBakingContext owner, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides overrides, TextureAtlasSprite texture) {
+        IModelBuilder<?> builder = IModelBuilder.of(owner.useAmbientOcclusion(), owner.useBlockLight(), owner.isGui3d(), owner.getTransforms(), overrides, texture, RenderTypeGroup.EMPTY);
+        addQuads(owner, builder, spriteGetter, modelTransform, texture);
+        return builder.build();
     }
 
     private Pair<BakedQuad, Direction> makeQuad(int[][] indices, int tintIndex, Vector4f colorTint, Vector4f ambientColor, TextureAtlasSprite texture, Transformation transform) {
@@ -342,17 +341,16 @@ public class ObjModelCopy extends SimpleModelSpecification<ObjModelCopy> {
         quadBaker.setTexture(texture);
         quadBaker.setTintIndex(tintIndex);
 
-        // A quad carries a light emission level rather than packed lightmap coordinates now; the
-        // emission is combined with the position's own light when the quad is submitted.
+        int uv2 = 0;
         if (emissiveAmbient) {
             int fakeLight = (int) ((ambientColor.x() + ambientColor.y() + ambientColor.z()) * 15 / 3.0f);
-            quadBaker.setLightEmission(fakeLight);
+            uv2 = LightTexture.pack(fakeLight, fakeLight);
             quadBaker.setShade(fakeLight == 0 && shadeQuads);
         } else {
             quadBaker.setShade(shadeQuads);
         }
 
-        boolean hasTransform = !transform.equals(Transformation.IDENTITY);
+        boolean hasTransform = !transform.equals(Transformation.identity());
         // The incoming transform is referenced on the center of the block, but our
         // coords are referenced on the corner
         Transformation transformation = hasTransform ? TransformUtil.blockCenterToCorner(transform) : transform;
@@ -373,16 +371,15 @@ public class ObjModelCopy extends SimpleModelSpecification<ObjModelCopy> {
                 TransformUtil.transformNormal(transformation, normal);
             }
             Vector4f tintedColor = new Vector4f(color.x() * colorTint.x(), color.y() * colorTint.y(), color.z() * colorTint.z(), color.w() * colorTint.w());
-            // A baked quad is positions and uvs only: colour, light and normal are supplied when the
-            // geometry is submitted, so the consumer accepts and ignores them. There is no
-            // endVertex() any more either - a vertex ends when the next one begins.
+            // A vertex ends when the next one begins; there is no endVertex().
             quadBaker.addVertex(position.x(), position.y(), position.z());
             quadBaker.setColor(tintedColor.x(), tintedColor.y(), tintedColor.z(), tintedColor.w());
-            // getU/getV take a 0-1 offset in 26.2, not a 0-16 model coordinate.
+            // getU/getV take a 0-1 offset, not a 0-16 model coordinate.
             quadBaker.setUv(texture.getU(texCoord.x), texture.getV(flipV ? 1 - texCoord.y : texCoord.y));
+            quadBaker.setLight(uv2);
             quadBaker.setNormal(normal.x(), normal.y(), normal.z());
             if (i == 0) {
-                quadBaker.setDirection(Direction.getApproximateNearest(normal.x(), normal.y(), normal.z()));
+                quadBaker.setDirection(Direction.getNearest(normal.x(), normal.y(), normal.z()));
             }
             pos[i] = position;
             norm[i] = normal;
@@ -422,18 +419,6 @@ public class ObjModelCopy extends SimpleModelSpecification<ObjModelCopy> {
         return Pair.of(quad, cull);
     }
 
-    public CompositeModelRenderable bakeRenderable(IModelBakingContext configuration) {
-        var builder = CompositeModelRenderable.builder();
-
-        for (var entry : parts.entrySet()) {
-            var name = entry.getKey();
-            var part = entry.getValue();
-            part.bake(builder.child(name), configuration);
-        }
-
-        return builder.get();
-    }
-
     public class ModelObject {
         public final String name;
 
@@ -447,58 +432,29 @@ public class ObjModelCopy extends SimpleModelSpecification<ObjModelCopy> {
             return name;
         }
 
-        public void addQuads(IModelBakingContext owner, IModelBuilder<?> modelBuilder, ModelBaker bakery, ModelState modelTransform, Identifier modelLocation) {
-            ModelDebugName debugName = modelLocation::toString;
-
+        public void addQuads(IModelBakingContext owner, IModelBuilder<?> modelBuilder, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, @Nullable TextureAtlasSprite override) {
             for (ModelMesh mesh : meshes) {
                 ObjMaterialLibrary.Material mat = mesh.mat;
                 if (mat == null)
                     continue;
 
-                TextureAtlasSprite texture = getTexture();
-                if (texture == null)
-                    texture = bakery.materials().get(UnbakedGeometryHelper.resolveDirtyMaterial(mat.diffuseColorMap, owner), debugName).sprite();
+                TextureAtlasSprite texture = override;
+                if (texture == null) {
+                    Material material = UnbakedGeometryHelper.resolveDirtyMaterial(mat.diffuseColorMap, owner);
+                    texture = spriteGetter.apply(material != null ? material : new Material(InventoryMenu.BLOCK_ATLAS, MissingTextureAtlasSprite.getLocation()));
+                }
 
                 int tintIndex = mat.diffuseTintIndex;
                 Vector4f colorTint = mat.diffuseColor;
 
                 for (int[][] face : mesh.faces) {
-                    Pair<BakedQuad, Direction> quad = makeQuad(face, tintIndex, colorTint, mat.ambientColor, texture, modelTransform.transformation());
+                    Pair<BakedQuad, Direction> quad = makeQuad(face, tintIndex, colorTint, mat.ambientColor, texture, modelTransform.getRotation());
                     if (quad.getRight() == null)
                         modelBuilder.addUnculledFace(quad.getLeft());
                     else
                         modelBuilder.addCulledFace(quad.getRight(), quad.getLeft());
                 }
             }
-        }
-
-        public void bake(CompositeModelRenderable.PartBuilder<?> builder, IModelBakingContext configuration) {
-            for (ModelMesh mesh : this.meshes) {
-                ObjMaterialLibrary.Material mat = mesh.mat;
-                if (mat == null)
-                    return;
-                int tintIndex = mat.diffuseTintIndex;
-                Vector4f colorTint = mat.diffuseColor;
-
-                Identifier textureLocation = getTexture().contents().name();
-                if (textureLocation == null)
-                    textureLocation = UnbakedGeometryHelper.resolveDirtyMaterial(mat.diffuseColorMap, configuration).sprite();
-
-                final List<BakedQuad> quads = new ArrayList<>();
-
-                for (var face : mesh.faces) {
-                    var pair = makeQuad(face, tintIndex, colorTint, mat.ambientColor, UnitTextureAtlasSprite.INSTANCE, Transformation.IDENTITY);
-                    quads.add(pair.getLeft());
-                }
-
-                Identifier texturePath = Identifier.fromNamespaceAndPath(textureLocation.getNamespace(), "textures/" + textureLocation.getPath() + ".png");
-
-                builder.addMesh(texturePath, quads);
-            }
-        }
-
-        public Collection<Material> getTextures(IModelBakingContext owner, Function<Identifier, UnbakedModel> modelGetter, Set<com.mojang.datafixers.util.Pair<String, String>> missingTextureErrors) {
-            return meshes.stream().flatMap(mesh -> mesh.mat != null ? Stream.of(UnbakedGeometryHelper.resolveDirtyMaterial(mesh.mat.diffuseColorMap, owner)) : Stream.of()).collect(Collectors.toSet());
         }
 
         protected void addNamesRecursively(Set<String> names) {
@@ -514,30 +470,10 @@ public class ObjModelCopy extends SimpleModelSpecification<ObjModelCopy> {
         }
 
         @Override
-        public void addQuads(IModelBakingContext owner, IModelBuilder<?> modelBuilder, ModelBaker bakery, ModelState modelTransform, Identifier modelLocation) {
-            super.addQuads(owner, modelBuilder, bakery, modelTransform, modelLocation);
+        public void addQuads(IModelBakingContext owner, IModelBuilder<?> modelBuilder, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelTransform, @Nullable TextureAtlasSprite override) {
+            super.addQuads(owner, modelBuilder, spriteGetter, modelTransform, override);
 
-            parts.values().stream().forEach(part -> part.addQuads(owner, modelBuilder, bakery, modelTransform, modelLocation));
-        }
-
-        @Override
-        public void bake(CompositeModelRenderable.PartBuilder<?> builder, IModelBakingContext configuration) {
-            super.bake(builder, configuration);
-
-            for (var entry : parts.entrySet()) {
-                var name = entry.getKey();
-                var part = entry.getValue();
-                part.bake(builder.child(name), configuration);
-            }
-        }
-
-        @Override
-        public Collection<Material> getTextures(IModelBakingContext owner, Function<Identifier, UnbakedModel> modelGetter, Set<com.mojang.datafixers.util.Pair<String, String>> missingTextureErrors) {
-            Set<Material> combined = Sets.newHashSet();
-            combined.addAll(super.getTextures(owner, modelGetter, missingTextureErrors));
-            for (ModelObject part : parts.values())
-                combined.addAll(part.getTextures(owner, modelGetter, missingTextureErrors));
-            return combined;
+            parts.values().stream().forEach(part -> part.addQuads(owner, modelBuilder, spriteGetter, modelTransform, override));
         }
 
         @Override
@@ -561,7 +497,7 @@ public class ObjModelCopy extends SimpleModelSpecification<ObjModelCopy> {
         }
     }
 
-    public record ModelSettings(@NotNull Identifier modelLocation, boolean automaticCulling, boolean shadeQuads,
+    public record ModelSettings(@NotNull ResourceLocation modelLocation, boolean automaticCulling, boolean shadeQuads,
                                 boolean flipV, boolean emissiveAmbient, @Nullable String mtlOverride) {
     }
 }

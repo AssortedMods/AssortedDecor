@@ -10,6 +10,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "fabric:tags_populated",
@@ -24,13 +25,17 @@
     }
   ],
   "key": {
-    "I": "#c:ingots/aluminum",
+    "I": {
+      "tag": "c:ingots/aluminum"
+    },
     "W": {
-      "neoforge:ingredient_type": "assortedlib:stored_fluid_ingredient",
+      "type": "assortedlib:stored_fluid_ingredient",
       "fabric:type": "assortedlib:stored_fluid_ingredient",
       "fluid": "minecraft:water"
     },
-    "X": "#c:cobblestones"
+    "X": {
+      "tag": "c:cobblestones"
+    }
   },
   "pattern": [
     "XIX",
@@ -38,6 +43,7 @@
     "XIX"
   ],
   "result": {
+    "count": 1,
     "id": "assorteddecorations:fountain"
   }
 }

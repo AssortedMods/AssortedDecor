@@ -5,6 +5,7 @@ import com.grim3212.assorted.hangeables.common.blocks.NeonSignStandingBlock;
 import com.grim3212.assorted.hangeables.common.blocks.NeonSignWallBlock;
 import com.grim3212.assorted.hangeables.common.blocks.blockentity.NeonSignBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.geom.ModelPart;
@@ -13,23 +14,17 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Draws a neon sign: the board, its post and the four lines of text. The board texture depends on
@@ -37,13 +32,14 @@ import org.jetbrains.annotations.Nullable;
  * ModelPart} baked straight from a {@link LayerDefinition} (the vanilla sign mesh, matching the
  * 64x32 textures).
  */
-public class NeonSignBlockEntityRenderer implements BlockEntityRenderer<NeonSignBlockEntity, NeonSignBlockEntityRenderer.NeonSignRenderState> {
+public class NeonSignBlockEntityRenderer implements BlockEntityRenderer<NeonSignBlockEntity> {
 
-    public static final Identifier NEON_SIGN_TEXTURE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "model/neon_sign");
-    public static final Identifier NEON_SIGN_CLEAR_TEXTURE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "model/neon_sign_clear");
-    public static final Identifier NEON_SIGN_WHITE_TEXTURE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "model/neon_sign_white");
-    public static final Identifier VANILLA_SIGN = Identifier.parse("entity/signs/oak");
+    public static final ResourceLocation NEON_SIGN_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "model/neon_sign");
+    public static final ResourceLocation NEON_SIGN_CLEAR_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "model/neon_sign_clear");
+    public static final ResourceLocation NEON_SIGN_WHITE_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "model/neon_sign_white");
+    public static final ResourceLocation VANILLA_SIGN = ResourceLocation.parse("entity/signs/oak");
 
+    /** Opaque white. */
     private static final int TEXT_COLOR = -1;
     private static final int LINE_COUNT = 4;
 
@@ -58,7 +54,7 @@ public class NeonSignBlockEntityRenderer implements BlockEntityRenderer<NeonSign
     private final ModelPart stick;
 
     public NeonSignBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
-        this.font = context.font();
+        this.font = context.getFont();
 
         ModelPart root = createSignLayer().bakeRoot();
         this.board = root.getChild("sign");
@@ -77,54 +73,39 @@ public class NeonSignBlockEntityRenderer implements BlockEntityRenderer<NeonSign
     }
 
     @Override
-    public NeonSignRenderState createRenderState() {
-        return new NeonSignRenderState();
-    }
-
-    @Override
-    public void extractRenderState(NeonSignBlockEntity blockEntity, NeonSignRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
-
+    public void render(NeonSignBlockEntity blockEntity, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         BlockState blockstate = blockEntity.getBlockState();
-        state.standing = blockstate.getBlock() instanceof NeonSignStandingBlock;
-        state.wall = blockstate.getBlock() instanceof NeonSignWallBlock;
-        if (state.standing) {
-            state.yRot = -((float) (blockstate.getValue(StandingSignBlock.ROTATION) * 360) / 16.0F);
-        } else {
-            state.yRot = -blockstate.getValue(WallSignBlock.FACING).toYRot();
-        }
+        boolean standing = blockstate.getBlock() instanceof NeonSignStandingBlock;
+        boolean wall = blockstate.getBlock() instanceof NeonSignWallBlock;
+        float yRot = standing ? -((float) (blockstate.getValue(StandingSignBlock.ROTATION) * 360) / 16.0F) : -blockstate.getValue(WallSignBlock.FACING).toYRot();
 
-        state.doubleSided = blockEntity.mode == 2 && !state.wall;
-        state.boardTexture = signTextureFile(blockEntity.mode);
-
+        FormattedCharSequence[] lines = new FormattedCharSequence[LINE_COUNT];
+        float[] lineOffsets = new float[LINE_COUNT];
         for (int line = 0; line < LINE_COUNT; line++) {
-            state.lines[line] = blockEntity.getText(line).getVisualOrderText();
-            state.lineOffsets[line] = (float) -this.font.width(blockEntity.getText(line)) / 2;
+            lines[line] = blockEntity.getText(line).getVisualOrderText();
+            lineOffsets[line] = (float) -this.font.width(blockEntity.getText(line)) / 2;
         }
-    }
 
-    @Override
-    public void submit(NeonSignRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.5D, 0.5D);
-        poseStack.rotate(Axis.YP.rotationDegrees(state.yRot));
-        if (!state.standing) {
+        poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
+        if (!standing) {
             poseStack.translate(0.0D, -0.3125D, -0.4375D);
         }
 
-        submitBoard(state, poseStack, submitNodeCollector);
+        this.renderBoard(signTextureFile(blockEntity.mode), standing, poseStack, buffer, packedLight);
 
         float f2 = 0.010416667F;
         poseStack.translate(0.0D, (double) 0.33333334F, (double) 0.046666667F);
         poseStack.scale(f2, -f2, f2);
 
-        submitText(state, poseStack, submitNodeCollector);
+        this.renderText(lines, lineOffsets, poseStack, buffer);
 
         // Clear sign renders text on both sides
-        if (state.doubleSided) {
+        if (blockEntity.mode == 2 && !wall) {
             poseStack.translate(0.0D, 0.0D, -9.0D);
-            poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
-            submitText(state, poseStack, submitNodeCollector);
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            this.renderText(lines, lineOffsets, poseStack, buffer);
         }
 
         poseStack.popPose();
@@ -132,39 +113,38 @@ public class NeonSignBlockEntityRenderer implements BlockEntityRenderer<NeonSign
 
     /**
      * The board is drawn straight off its texture file rather than through an atlas sprite: the three
-     * mode textures are 64x32 entity sheets, and the sign atlas they used to be looked up on
-     * ({@code Sheets.SIGN_SHEET}) no longer exists.
+     * mode textures are 64x32 entity sheets that are not on vanilla's sign atlas.
      */
-    private void submitBoard(NeonSignRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
-        RenderType renderType = RenderTypes.entityCutout(state.boardTexture);
+    private void renderBoard(ResourceLocation texture, boolean standing, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        // Unculled, as vanilla's own sign model is drawn.
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(texture));
 
         poseStack.pushPose();
         poseStack.scale(BOARD_SCALE, -BOARD_SCALE, -BOARD_SCALE);
 
-        submitNodeCollector.submitModelPart(this.board, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, null);
-        // A wall sign has nothing to stand on, so its post is left off, as it was in 1.20.1 through
-        // SignModel#stick's visible flag.
-        if (state.standing) {
-            submitNodeCollector.submitModelPart(this.stick, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, null);
+        this.board.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+        // A wall sign has nothing to stand on, so its post is left off.
+        if (standing) {
+            this.stick.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
         }
 
         poseStack.popPose();
     }
 
-    private static void submitText(NeonSignRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    private void renderText(FormattedCharSequence[] lines, float[] lineOffsets, PoseStack poseStack, MultiBufferSource buffer) {
         int j1 = 20;
 
         for (int line = 0; line < LINE_COUNT; line++) {
-            if (state.lines[line] == null) {
+            if (lines[line] == null) {
                 continue;
             }
 
             // Full bright whatever the light around it, so the text glows in the dark.
-            submitNodeCollector.submitText(poseStack, state.lineOffsets[line], (float) (line * 10 - j1), state.lines[line], false, Font.DisplayMode.POLYGON_OFFSET, LightCoordsUtil.FULL_BRIGHT, TEXT_COLOR, 0, 0);
+            this.font.drawInBatch(lines[line], lineOffsets[line], (float) (line * 10 - j1), TEXT_COLOR, false, poseStack.last().pose(), buffer, Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT);
         }
     }
 
-    public static Identifier getSignTexture(int mode) {
+    public static ResourceLocation getSignTexture(int mode) {
         switch (mode) {
             case 0:
                 return NEON_SIGN_TEXTURE;
@@ -179,20 +159,10 @@ public class NeonSignBlockEntityRenderer implements BlockEntityRenderer<NeonSign
 
     /**
      * The same choice as {@link #getSignTexture(int)}, as the path of a texture file - what a
-     * {@link RenderType} wants, as opposed to the sprite name an atlas material wanted.
+     * {@link RenderType} wants, as opposed to the sprite name an atlas material wants.
      */
-    private static Identifier signTextureFile(int mode) {
-        Identifier sprite = getSignTexture(mode);
+    private static ResourceLocation signTextureFile(int mode) {
+        ResourceLocation sprite = getSignTexture(mode);
         return sprite.withPath(path -> "textures/" + path + ".png");
-    }
-
-    public static class NeonSignRenderState extends BlockEntityRenderState {
-        public boolean standing;
-        public boolean wall;
-        public boolean doubleSided;
-        public float yRot;
-        public Identifier boardTexture = NEON_SIGN_TEXTURE;
-        public final FormattedCharSequence[] lines = new FormattedCharSequence[LINE_COUNT];
-        public final float[] lineOffsets = new float[LINE_COUNT];
     }
 }

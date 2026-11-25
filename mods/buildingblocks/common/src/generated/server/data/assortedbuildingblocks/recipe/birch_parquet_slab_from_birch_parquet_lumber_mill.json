@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:birch_parquet",
+  "ingredient": {
+    "item": "assortedbuildingblocks:birch_parquet"
+  },
   "result": {
     "count": 2,
     "id": "assortedbuildingblocks:birch_parquet_slab"

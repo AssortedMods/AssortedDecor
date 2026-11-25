@@ -9,7 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
@@ -87,7 +87,7 @@ final class GateTests {
 
     /** Right clicks the gate block at {@code rel}, clearing the trumpet's cooldown first. */
     private static void blow(GameTestHelper helper, ServerPlayer player, BlockPos rel) {
-        player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(player.getMainHandItem()));
+        player.getCooldowns().removeCooldown(player.getMainHandItem().getItem());
         rightClick(player, helper.getLevel(), player.getMainHandItem(), helper.absolutePos(rel));
     }
 
@@ -137,9 +137,9 @@ final class GateTests {
         // Straight away the trumpet is still sounding, and does nothing.
         rightClick(player, helper.getLevel(), player.getMainHandItem(), helper.absolutePos(top));
         assertColumn(helper, gate, 3, 4, true);
-        helper.assertTrue(player.getCooldowns().isOnCooldown(player.getMainHandItem()), "the trumpet has no cooldown after use");
+        helper.assertTrue(player.getCooldowns().isOnCooldown(player.getMainHandItem().getItem()), "the trumpet has no cooldown after use");
 
-        player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(player.getMainHandItem()));
+        player.getCooldowns().removeCooldown(player.getMainHandItem().getItem());
         rightClick(player, helper.getLevel(), player.getMainHandItem(), helper.absolutePos(top));
         assertColumn(helper, gate, 3, 4, false);
         assertColumn(helper, gate, 4, 4, false);
@@ -165,7 +165,7 @@ final class GateTests {
         assertColumn(helper, door, 4, 7, true);
 
         // And again to close it, now that only its retracted top is left to find.
-        player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(player.getMainHandItem()));
+        player.getCooldowns().removeCooldown(player.getMainHandItem().getItem());
         player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         assertColumn(helper, door, 4, 7, false);
 
@@ -188,7 +188,7 @@ final class GateTests {
         assertColumn(helper, door, 7, 7, true);
 
         // Open, only the doorway is left along the same look, and that still finds it.
-        player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(player.getMainHandItem()));
+        player.getCooldowns().removeCooldown(player.getMainHandItem().getItem());
         player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         assertColumn(helper, door, 7, 7, false);
 
@@ -258,7 +258,7 @@ final class GateTests {
         for (int y = 1; y < CEILING; y++) {
             helper.assertBlockNotPresent(gate, new BlockPos(4, y, 4));
         }
-        helper.assertValueEqual(helper.getEntities(EntityTypes.ITEM).stream().mapToInt(item -> item.getItem().is(gate.asItem()) ? item.getItem().getCount() : 0).sum(), 1, "castle gates dropped for one column");
+        helper.assertValueEqual(helper.getEntities(EntityType.ITEM).stream().mapToInt(item -> item.getItem().is(gate.asItem()) ? item.getItem().getCount() : 0).sum(), 1, "castle gates dropped for one column");
 
         helper.succeed();
     }
@@ -271,7 +271,7 @@ final class GateTests {
         for (int y = 1; y < CEILING; y++) {
             helper.assertBlockNotPresent(door, new BlockPos(4, y, 4));
         }
-        helper.assertValueEqual(helper.getEntities(EntityTypes.ITEM).stream().mapToInt(item -> item.getItem().is(door.asItem()) ? item.getItem().getCount() : 0).sum(), 1, "garage doors dropped for one column");
+        helper.assertValueEqual(helper.getEntities(EntityType.ITEM).stream().mapToInt(item -> item.getItem().is(door.asItem()) ? item.getItem().getCount() : 0).sum(), 1, "garage doors dropped for one column");
 
         helper.succeed();
     }

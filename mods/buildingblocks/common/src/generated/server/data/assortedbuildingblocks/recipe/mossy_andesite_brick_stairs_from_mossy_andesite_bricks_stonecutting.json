@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:mossy_andesite_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:mossy_andesite_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_andesite_brick_stairs"
   }
 }

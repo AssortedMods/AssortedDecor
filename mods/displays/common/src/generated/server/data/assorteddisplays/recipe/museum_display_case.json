@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,10 +14,18 @@
     }
   ],
   "key": {
-    "G": "#c:glass_blocks",
-    "I": "#c:ingots/gold",
-    "P": "#minecraft:signs",
-    "S": "#c:stones"
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "I": {
+      "tag": "c:ingots/gold"
+    },
+    "P": {
+      "tag": "minecraft:signs"
+    },
+    "S": {
+      "tag": "c:stones"
+    }
   },
   "pattern": [
     "GGG",
@@ -24,6 +33,7 @@
     "SPS"
   ],
   "result": {
+    "count": 1,
     "id": "assorteddisplays:museum_display_case"
   }
 }

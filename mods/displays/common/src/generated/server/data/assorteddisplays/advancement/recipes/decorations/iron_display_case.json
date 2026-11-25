@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assorteddisplays:iron_display_case"
+        "recipe": "assorteddisplays:iron_display_case"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

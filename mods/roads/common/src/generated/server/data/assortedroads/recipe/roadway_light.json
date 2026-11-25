@@ -10,6 +10,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "fabric:all_mods_loaded",
@@ -23,14 +24,19 @@
     }
   ],
   "key": {
-    "M": "#assortedlights:illumination_plates",
-    "X": "assortedroads:roadway"
+    "M": {
+      "tag": "assortedlights:illumination_plates"
+    },
+    "X": {
+      "item": "assortedroads:roadway"
+    }
   },
   "pattern": [
     "M",
     "X"
   ],
   "result": {
+    "count": 1,
     "id": "assortedroads:roadway_light"
   }
 }

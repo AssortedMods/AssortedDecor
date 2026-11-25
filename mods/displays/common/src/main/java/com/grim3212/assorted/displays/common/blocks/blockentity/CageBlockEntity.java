@@ -10,22 +10,14 @@ import com.grim3212.assorted.lib.core.inventory.impl.ItemStackStorageHandler;
 import com.grim3212.assorted.lib.core.inventory.locking.StorageUtil;
 import com.grim3212.assorted.lib.platform.Services;
 import com.grim3212.assorted.lib.util.NBTHelper;
-import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntitySpawnRequest;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.slf4j.Logger;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.MenuProvider;
@@ -38,7 +30,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -46,11 +37,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
+import java.util.function.Function;
 
 
 public class CageBlockEntity extends BlockEntity implements IInventoryBlockEntity, MenuProvider, Nameable {
 
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final String STORED_ENTITY = "StoredEntity";
     /** What isValidCage answers for a mob held in a tagged component rather than in custom data. */
     private static final String TAGGED_COMPONENT = "#cage_entity_data";
@@ -164,33 +155,29 @@ public class CageBlockEntity extends BlockEntity implements IInventoryBlockEntit
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        this.storageHandler.deserialize(input.childOrEmpty("Inventory"));
-        this.customName = parseCustomNameSafe(input, "CustomName");
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        this.storageHandler.deserialize(tag.getCompound("Inventory"), registries);
+        this.customName = tag.contains("CustomName", Tag.TAG_STRING) ? parseCustomNameSafe(tag.getString("CustomName"), registries) : null;
 
         this.cachedEntity = null;
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
 
-        this.storageHandler.serialize(output.child("Inventory"));
-        output.storeNullable("CustomName", ComponentSerialization.CODEC, this.customName);
+        CompoundTag inventory = new CompoundTag();
+        this.storageHandler.serialize(inventory, registries);
+        tag.put("Inventory", inventory);
+        if (this.customName != null) {
+            tag.putString("CustomName", Component.Serializer.toJson(this.customName, registries));
+        }
     }
 
-    /**
-     * Drops the caged stack. It has to happen here: the block entity is already gone by
-     * {@code affectNeighborsAfterRemoval}.
-     */
-    @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        super.preRemoveSideEffects(pos, state);
-
-        if (this.level != null) {
-            StorageUtil.dropContents(this.level, pos, this.storageHandler);
-        }
+    /** Drops the caged stack, from {@code CageBlock#onRemove} while this still exists. */
+    public void onBlockRemoved(Level level, BlockPos pos) {
+        StorageUtil.dropContents(level, pos, this.storageHandler);
     }
 
     @Override
@@ -225,28 +212,21 @@ public class CageBlockEntity extends BlockEntity implements IInventoryBlockEntit
     }
 
     /**
-     * Builds the caged mob. It is only ever drawn, never added to a level, so it has to be marked as
-     * a display entity the way a spawner marks its own: {@link Level#getNextEntityId()} answers 0 on
-     * the client and {@link Entity#getId()} throws on an id of 0. Every living entity's render state
-     * extraction reads the id for the head slot, whether or not anything is worn.
+     * Builds the caged mob. It is only ever drawn, never added to a level. An entity takes its id
+     * from a counter as it is constructed on 1.21.1, so a display entity needs no marking, the same
+     * as the one a spawner draws.
      */
     private void storeEntity(ItemStack stack, String tag) {
-        if (stack.getItem() instanceof SpawnEggItem) {
-            // Spawn eggs carry their entity in the ENTITY_DATA component now, not in stack NBT
-            EntityType<?> eggType = SpawnEggItem.getType(stack);
-            if (eggType != null) {
-                Entity ent = eggType.create(this.level, EntitySpawnReason.LOAD);
-                if (ent != null) {
-                    this.cachedEntity = BaseSpawner.SET_DISPLAY_ENTITY_ID.process(ent);
-                    return;
-                }
+        if (stack.getItem() instanceof SpawnEggItem egg) {
+            // Spawn eggs carry their entity in the ENTITY_DATA component, not in stack NBT
+            Entity ent = egg.getType(stack).create(this.level);
+            if (ent != null) {
+                this.cachedEntity = ent;
+                return;
             }
         }
 
-        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
-            ValueInput storedEntity = TagValueInput.create(reporter, this.level.registryAccess(), entityData(stack, tag));
-            this.cachedEntity = faceForward(EntityType.loadEntityRecursive(storedEntity, this.level, new EntitySpawnRequest(EntitySpawnReason.LOAD, false), BaseSpawner.SET_DISPLAY_ENTITY_ID));
-        }
+        this.cachedEntity = faceForward(EntityType.loadEntityRecursive(entityData(stack, tag), this.level, Function.identity()));
     }
 
     /** A loaded mob keeps the way it faced but its body and head start a frame behind at zero, which draws as a twitch. */
@@ -254,7 +234,7 @@ public class CageBlockEntity extends BlockEntity implements IInventoryBlockEntit
         if (entity == null) {
             return null;
         }
-        entity.snapTo(entity.position(), 0.0F, 0.0F);
+        entity.moveTo(entity.getX(), entity.getY(), entity.getZ(), 0.0F, 0.0F);
         if (entity instanceof LivingEntity living) {
             living.yBodyRot = living.yBodyRotO = 0.0F;
             living.yHeadRot = living.yHeadRotO = 0.0F;

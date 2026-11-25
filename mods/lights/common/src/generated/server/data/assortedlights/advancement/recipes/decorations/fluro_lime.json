@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedlights:fluro_lime"
+        "recipe": "assortedlights:fluro_lime"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

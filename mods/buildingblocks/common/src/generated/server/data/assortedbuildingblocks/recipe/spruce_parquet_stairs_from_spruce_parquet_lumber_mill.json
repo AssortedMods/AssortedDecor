@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:spruce_parquet",
+  "ingredient": {
+    "item": "assortedbuildingblocks:spruce_parquet"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:spruce_parquet_stairs"
   }
 }

@@ -10,6 +10,7 @@
     }
   ],
   "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "fabric:all_mods_loaded",
@@ -23,10 +24,15 @@
     }
   ],
   "ingredients": [
-    "assortedroads:roadway",
-    "assortedpaint:paint_roller_lime"
+    {
+      "item": "assortedroads:roadway"
+    },
+    {
+      "item": "assortedpaint:paint_roller_lime"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assortedroads:roadway_lime"
   }
 }

@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:granite_tiles",
+  "ingredient": {
+    "item": "assortedbuildingblocks:granite_tiles"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:granite_tile_wall"
   }
 }

@@ -54,7 +54,7 @@ final class EntityDecorationTests {
 
         FrameEntity frame = helper.getEntities(HangeablesEntityTypes.WOOD_FRAME.get()).getFirst();
         helper.assertTrue(frame.survives(), "a frame on a stone wall did not think it could survive there");
-        helper.hurt(frame, level.damageSources().generic(), 100.0F);
+        frame.hurt(level.damageSources().generic(), 100.0F);
 
         helper.succeedWhen(() -> helper.assertItemEntityPresent(HangeablesItems.WOOD_FRAME.get(), hanging, 2.0D));
     }
@@ -81,7 +81,7 @@ final class EntityDecorationTests {
         wallpaper.dyeWallpaper(DyeColor.RED);
         helper.assertValueEqual(wallpaper.getWallpaperColor()[0], (DyeColor.RED.getFireworkColor() & 0xFF0000) >> 16, "wallpaper did not take the dye");
 
-        helper.hurt(wallpaper, level.damageSources().generic(), 100.0F);
+        wallpaper.hurt(level.damageSources().generic(), 100.0F);
         helper.succeedWhen(() -> helper.assertItemEntityPresent(HangeablesItems.WALLPAPER.get(), hanging, 2.0D));
     }
 }

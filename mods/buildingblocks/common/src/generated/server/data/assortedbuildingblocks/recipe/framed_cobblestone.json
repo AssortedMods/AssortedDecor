@@ -14,8 +14,12 @@
     }
   ],
   "key": {
-    "C": "minecraft:cobblestone",
-    "S": "#c:rods/wooden"
+    "C": {
+      "item": "minecraft:cobblestone"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    }
   },
   "pattern": [
     " S ",
@@ -23,6 +27,7 @@
     " S "
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:framed_cobblestone"
   }
 }

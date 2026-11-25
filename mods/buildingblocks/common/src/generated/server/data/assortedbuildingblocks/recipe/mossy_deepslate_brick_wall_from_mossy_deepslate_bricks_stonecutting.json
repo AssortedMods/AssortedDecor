@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:mossy_deepslate_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:mossy_deepslate_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_deepslate_brick_wall"
   }
 }

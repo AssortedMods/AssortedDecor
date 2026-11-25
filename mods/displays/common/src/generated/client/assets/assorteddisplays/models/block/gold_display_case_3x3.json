@@ -127,6 +127,7 @@
       ]
     }
   ],
+  "render_type": "minecraft:translucent",
   "textures": {
     "all": "assorteddisplays:block/gold_display_case",
     "particle": "assorteddisplays:block/gold_display_case",

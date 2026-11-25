@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "assortedbuildingblocks:block/building/pale_oak_parquet",
-    "side": "assortedbuildingblocks:block/building/pale_oak_parquet",
-    "top": "assortedbuildingblocks:block/building/pale_oak_parquet"
-  }
-}

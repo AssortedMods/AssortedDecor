@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:redstone_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:redstone_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:redstone_brick_wall"
   }
 }

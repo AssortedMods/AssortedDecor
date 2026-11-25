@@ -47,7 +47,7 @@ public class RoadwayManholeBlock extends Block {
 	}
 
 	@Override
-	protected boolean propagatesSkylightDown(BlockState state) {
+	protected boolean propagatesSkylightDown(BlockState state, BlockGetter getter, BlockPos pos) {
 		return state.getValue(OPEN);
 	}
 

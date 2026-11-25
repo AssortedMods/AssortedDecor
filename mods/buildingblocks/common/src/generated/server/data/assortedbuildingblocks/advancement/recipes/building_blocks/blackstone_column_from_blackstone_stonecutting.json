@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:blackstone_column_from_blackstone_stonecutting"
+        "recipe": "assortedbuildingblocks:blackstone_column_from_blackstone_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

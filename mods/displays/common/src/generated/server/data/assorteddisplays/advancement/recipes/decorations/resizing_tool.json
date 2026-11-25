@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assorteddisplays:resizing_tool"
+        "recipe": "assorteddisplays:resizing_tool"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

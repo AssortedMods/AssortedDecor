@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,7 +14,9 @@
     }
   ],
   "key": {
-    "X": "assortedbuildingblocks:chain_link"
+    "X": {
+      "item": "assortedbuildingblocks:chain_link"
+    }
   },
   "pattern": [
     "XX",

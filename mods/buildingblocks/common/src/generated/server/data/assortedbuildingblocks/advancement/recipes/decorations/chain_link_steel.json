@@ -27,7 +27,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:chain_link_steel"
+        "recipe": "assortedbuildingblocks:chain_link_steel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

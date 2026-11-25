@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:calcite_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:calcite_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:calcite_brick_stairs"
   }
 }

@@ -1,5 +1,6 @@
 package com.grim3212.assorted.roads.gametest;
 
+import com.grim3212.assorted.lib.test.TestSupport;
 import com.grim3212.assorted.roads.Constants;
 import com.grim3212.assorted.roads.api.RoadsTags;
 import com.grim3212.assorted.roads.common.blocks.RoadsBlocks;
@@ -62,8 +63,8 @@ final class RoadTests {
         float vanilla = Blocks.STONE.getFriction();
         List<String> slowed = new ArrayList<>();
         for (Map.Entry<ResourceKey<Block>, Block> entry : BuiltInRegistries.BLOCK.entrySet()) {
-            if (Constants.MOD_ID.equals(entry.getKey().identifier().getNamespace()) && entry.getValue().getFriction() < vanilla) {
-                slowed.add(entry.getKey().identifier() + " (" + entry.getValue().getFriction() + ")");
+            if (Constants.MOD_ID.equals(entry.getKey().location().getNamespace()) && entry.getValue().getFriction() < vanilla) {
+                slowed.add(entry.getKey().location() + " (" + entry.getValue().getFriction() + ")");
             }
         }
 
@@ -78,7 +79,7 @@ final class RoadTests {
         ItemEntity walker = new ItemEntity(helper.getLevel(), 0.0D, 0.0D, 0.0D, new ItemStack(Items.STICK));
         stand(helper, walker, floor);
         helper.getLevel().addFreshEntity(walker);
-        helper.runBeforeTestEnd(walker::discard);
+        TestSupport.whenTestEnds(helper, walker::discard);
 
         walker.setDeltaMovement(0.2D, 0.0D, 0.0D);
         walker.move(MoverType.SELF, walker.getDeltaMovement());
@@ -139,7 +140,7 @@ final class RoadTests {
         BlockPos power = new BlockPos(5, 1, 4);
 
         helper.setBlock(lamp, RoadsBlocks.ROADWAY_LIGHT.get());
-        helper.runBeforeTestEnd(() -> helper.setBlock(lamp, Blocks.AIR));
+        TestSupport.whenTestEnds(helper, () -> helper.setBlock(lamp, Blocks.AIR));
 
         helper.startSequence()
                 .thenExecute(() -> helper.setBlock(power, Blocks.REDSTONE_BLOCK))

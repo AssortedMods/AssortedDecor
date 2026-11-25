@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:acacia_parquet",
+  "ingredient": {
+    "item": "assortedbuildingblocks:acacia_parquet"
+  },
   "result": {
     "count": 2,
     "id": "assortedbuildingblocks:acacia_parquet_slab"

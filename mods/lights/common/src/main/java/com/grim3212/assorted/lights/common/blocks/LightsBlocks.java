@@ -4,8 +4,6 @@ import com.grim3212.assorted.lib.registry.IRegistryObject;
 import com.grim3212.assorted.lib.registry.RegistryProvider;
 import com.grim3212.assorted.lights.Constants;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -24,8 +22,8 @@ public class LightsBlocks {
     public static final RegistryProvider<Block> BLOCKS = RegistryProvider.create(Registries.BLOCK, Constants.MOD_ID).aliasFrom(Constants.FAMILY_ID);
     public static final RegistryProvider<Item> ITEMS = RegistryProvider.create(Registries.ITEM, Constants.MOD_ID).aliasFrom(Constants.FAMILY_ID);
 
-    public static final IRegistryObject<IlluminationTubeBlock> ILLUMINATION_TUBE = register("illumination_tube", props -> new IlluminationTubeBlock(props.pushReaction(PushReaction.POPPED).isRedstoneConductor((state, getter, pos) -> false).noCollision().instabreak().lightLevel(state -> 15).sound(SoundType.GLASS)));
-    public static final IRegistryObject<IlluminationPlateBlock> ILLUMINATION_PLATE = register("illumination_plate", props -> new IlluminationPlateBlock(props.pushReaction(PushReaction.POPPED).isRedstoneConductor((state, getter, pos) -> false).noCollision().strength(0.5F).lightLevel(state -> 15).sound(SoundType.GLASS)));
+    public static final IRegistryObject<IlluminationTubeBlock> ILLUMINATION_TUBE = register("illumination_tube", props -> new IlluminationTubeBlock(props.pushReaction(PushReaction.DESTROY).isRedstoneConductor((state, getter, pos) -> false).noCollission().instabreak().lightLevel(state -> 15).sound(SoundType.GLASS)));
+    public static final IRegistryObject<IlluminationPlateBlock> ILLUMINATION_PLATE = register("illumination_plate", props -> new IlluminationPlateBlock(props.pushReaction(PushReaction.DESTROY).isRedstoneConductor((state, getter, pos) -> false).noCollission().strength(0.5F).lightLevel(state -> 15).sound(SoundType.GLASS)));
 
     public static final IRegistryObject<FluroBlock> FLURO_WHITE = register("fluro_white", props -> new FluroBlock(DyeColor.WHITE, fluro(props)));
     public static final IRegistryObject<FluroBlock> FLURO_ORANGE = register("fluro_orange", props -> new FluroBlock(DyeColor.ORANGE, fluro(props)));
@@ -44,9 +42,9 @@ public class LightsBlocks {
     public static final IRegistryObject<FluroBlock> FLURO_RED = register("fluro_red", props -> new FluroBlock(DyeColor.RED, fluro(props)));
     public static final IRegistryObject<FluroBlock> FLURO_BLACK = register("fluro_black", props -> new FluroBlock(DyeColor.BLACK, fluro(props)));
 
-    public static final IRegistryObject<LanternBlock> PAPER_LANTERN = register("paper_lantern", props -> new LanternBlock(props.mapColor(MapColor.COLOR_RED).sound(SoundType.WOOL).noCollision().strength(0.1F)));
-    public static final IRegistryObject<LanternBlock> BONE_LANTERN = register("bone_lantern", props -> new LanternBlock(props.mapColor(MapColor.COLOR_RED).sound(SoundType.BONE_BLOCK).noCollision().strength(0.1F)));
-    public static final IRegistryObject<LanternBlock> IRON_LANTERN = register("iron_lantern", props -> new LanternBlock(props.mapColor(MapColor.COLOR_GRAY).sound(SoundType.METAL).noCollision().strength(0.5F)));
+    public static final IRegistryObject<LanternBlock> PAPER_LANTERN = register("paper_lantern", props -> new LanternBlock(props.mapColor(MapColor.COLOR_RED).sound(SoundType.WOOL).noCollission().strength(0.1F)));
+    public static final IRegistryObject<LanternBlock> BONE_LANTERN = register("bone_lantern", props -> new LanternBlock(props.mapColor(MapColor.COLOR_RED).sound(SoundType.BONE_BLOCK).noCollission().strength(0.1F)));
+    public static final IRegistryObject<LanternBlock> IRON_LANTERN = register("iron_lantern", props -> new LanternBlock(props.mapColor(MapColor.COLOR_GRAY).sound(SoundType.METAL).noCollission().strength(0.5F)));
 
     private static BlockBehaviour.Properties fluro(BlockBehaviour.Properties props) {
         return props.instrument(NoteBlockInstrument.HAT).sound(SoundType.GLASS).strength(0.2F, 1.0F).lightLevel(state -> 15);
@@ -59,15 +57,11 @@ public class LightsBlocks {
     }
 
     private static <T extends Block> IRegistryObject<T> registerNoItem(String name, Function<BlockBehaviour.Properties, ? extends T> factory) {
-        // Since 1.21.2 every block has to know its own id before it is constructed, so the
-        // properties are built here where the registration name is known.
-        final ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
-        return BLOCKS.register(name, () -> factory.apply(BlockBehaviour.Properties.of().setId(key)));
+        return BLOCKS.register(name, () -> factory.apply(BlockBehaviour.Properties.of()));
     }
 
     private static Supplier<BlockItem> item(final String name, final IRegistryObject<? extends Block> block) {
-        final ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
-        return () -> new BlockItem(block.get(), new Item.Properties().useBlockDescriptionPrefix().setId(key));
+        return () -> new BlockItem(block.get(), new Item.Properties());
     }
 
     public static void init() {

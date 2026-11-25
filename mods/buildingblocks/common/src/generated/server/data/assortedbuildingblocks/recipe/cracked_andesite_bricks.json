@@ -15,8 +15,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:andesite_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:andesite_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:cracked_andesite_bricks"
   }
 }

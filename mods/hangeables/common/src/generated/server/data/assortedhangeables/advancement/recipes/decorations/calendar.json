@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedhangeables:calendar"
+        "recipe": "assortedhangeables:calendar"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

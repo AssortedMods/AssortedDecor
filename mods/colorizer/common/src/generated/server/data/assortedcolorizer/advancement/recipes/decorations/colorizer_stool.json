@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedcolorizer:colorizer_stool"
+        "recipe": "assortedcolorizer:colorizer_stool"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

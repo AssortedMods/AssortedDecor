@@ -1,8 +1,7 @@
 package com.grim3212.assorted.hangeables.common.blocks;
 
 import com.grim3212.assorted.hangeables.common.blocks.blockentity.CalendarBlockEntity;
-import net.minecraft.world.level.redstone.Orientation;
-import org.jetbrains.annotations.Nullable;
+import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,6 +25,8 @@ public class CalendarBlock extends HorizontalDirectionalBlock implements EntityB
 	protected static final VoxelShape CALENDAR_WEST_AABB = Block.box(14.96f, 2.08f, 4f, 16f, 14.96f, 12f);
 	protected static final VoxelShape CALENDAR_EAST_AABB = Block.box(0f, 2.08f, 4f, 1.04f, 14.96f, 12f);
 
+	public static final MapCodec<CalendarBlock> CODEC = simpleCodec(CalendarBlock::new);
+
 	public CalendarBlock(Properties builder) {
 		super(builder);
 		this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
@@ -45,6 +46,11 @@ public class CalendarBlock extends HorizontalDirectionalBlock implements EntityB
 			default:
 				return CALENDAR_NORTH_AABB;
 		}
+	}
+
+	@Override
+	protected MapCodec<CalendarBlock> codec() {
+		return CODEC;
 	}
 
 	@Override
@@ -80,7 +86,7 @@ public class CalendarBlock extends HorizontalDirectionalBlock implements EntityB
 	}
 
 	@Override
-	protected void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @Nullable Orientation orientation, boolean movedByPiston) {
+	protected void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean movedByPiston) {
 		Direction enumfacing = state.getValue(FACING);
 
 		if (!this.canBlockStay(worldIn, pos, enumfacing)) {

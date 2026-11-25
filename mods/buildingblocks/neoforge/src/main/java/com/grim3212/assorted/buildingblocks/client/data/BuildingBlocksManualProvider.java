@@ -11,7 +11,7 @@ import com.grim3212.assorted.lib.data.LibManualProvider;
 import com.grim3212.assorted.lib.registry.IRegistryObject;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -50,14 +50,14 @@ public class BuildingBlocksManualProvider extends LibManualProvider {
                 .opens(withCuts(BuildingBlocks.GLOWSTONE_BRICKS));
 
         List<Block> gems = new ArrayList<>(List.of(withCuts(BuildingBlocks.POLISHED_OBSIDIAN)));
-        List<Identifier> gemRecipes = new ArrayList<>(List.of(stonecut(BuildingBlocks.POLISHED_OBSIDIAN.get(), Blocks.OBSIDIAN)));
+        List<ResourceLocation> gemRecipes = new ArrayList<>(List.of(stonecut(BuildingBlocks.POLISHED_OBSIDIAN.get(), Blocks.OBSIDIAN)));
         Map<GemBrickSet, Block> gemBases = Map.of(BuildingBlocks.LAPIS, Blocks.LAPIS_BLOCK, BuildingBlocks.REDSTONE, Blocks.REDSTONE_BLOCK);
         for (GemBrickSet set : List.of(BuildingBlocks.LAPIS, BuildingBlocks.REDSTONE)) {
             gems.addAll(List.of(withCuts(set.bricks(), set.tiles(), set.polished())));
             Block base = gemBases.get(set);
             gemRecipes.addAll(List.of(stonecut(set.bricks().get(), base), stonecut(set.tiles().get(), base), stonecut(set.polished().get(), base)));
         }
-        chapter.recipesById("gem_bricks", gemRecipes.toArray(Identifier[]::new)).every(50).opens(gems.toArray(Block[]::new));
+        chapter.recipesById("gem_bricks", gemRecipes.toArray(ResourceLocation[]::new)).every(50).opens(gems.toArray(Block[]::new));
 
         chapter.recipesById("metal_bricks", stonecut(BuildingBlocks.IRON_BRICKS.get(), Blocks.IRON_BLOCK), stonecut(BuildingBlocks.GOLD_BRICKS.get(), Blocks.GOLD_BLOCK),
                         stonecut(BuildingBlocks.DIAMOND_BRICKS.get(), Blocks.DIAMOND_BLOCK))
@@ -110,11 +110,11 @@ public class BuildingBlocksManualProvider extends LibManualProvider {
                 .opens(BuildingBlocksBlocks.SIDING_HORIZONTAL.get(), BuildingBlocksBlocks.SIDING_VERTICAL.get());
     }
 
-    private Identifier mill(Block result, Block base) {
+    private ResourceLocation mill(Block result, Block base) {
         return this.recipeId(name(result) + "_from_" + name(base) + "_lumber_mill");
     }
 
-    private Identifier stonecut(Block result, ItemLike base) {
+    private ResourceLocation stonecut(Block result, ItemLike base) {
         return this.recipeId(name(result) + "_from_" + BuiltInRegistries.ITEM.getKey(base.asItem()).getPath() + "_stonecutting");
     }
 

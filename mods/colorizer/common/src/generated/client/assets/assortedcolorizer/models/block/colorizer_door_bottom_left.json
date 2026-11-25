@@ -3,7 +3,6 @@
   "colorizer": {
     "parent": "assortedcolorizer:block/door_bottom_left"
   },
-  "fabric:type": "assortedcolorizer:colorizer",
   "loader": "assortedcolorizer:colorizer",
   "textures": {
     "particle": "assortedcolorizer:block/colorizer"

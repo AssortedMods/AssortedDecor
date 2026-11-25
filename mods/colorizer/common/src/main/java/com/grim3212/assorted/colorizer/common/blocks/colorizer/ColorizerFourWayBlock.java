@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -69,15 +69,10 @@ public class ColorizerFourWayBlock extends ColorizerBlock implements SimpleWater
 		return avoxelshape;
 	}
 
-	@Override
-	protected boolean propagatesSkylightDown(BlockState state) {
-		return !state.getValue(WATERLOGGED);
-	}
-
 	/** Vanilla's answer for a cross-collision block, not the stored block's, as in 1.20.1. */
 	@Override
-	public boolean propagatesSkylightDown(BlockState state, BlockGetter blockGetter, BlockPos pos) {
-		return this.propagatesSkylightDown(state);
+	protected boolean propagatesSkylightDown(BlockState state, BlockGetter blockGetter, BlockPos pos) {
+		return !state.getValue(WATERLOGGED);
 	}
 
 	@Override

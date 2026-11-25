@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedpaint:roadway_brown"
+        "recipe": "assortedpaint:roadway_brown"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

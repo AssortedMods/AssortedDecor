@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:granite",
+  "ingredient": {
+    "item": "minecraft:granite"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:fluted_granite"
   }
 }

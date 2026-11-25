@@ -37,8 +37,11 @@ public class ColorChangingBlock extends Block implements ICanColor {
         return state.setValue(COLOR, color);
     }
 
+    // NeoForge deprecates this for its IBlockExtension overload, which is not in the vanilla jar common
+    // compiles against; that overload's default calls this one, so overriding it answers pick block on both loaders.
+    @SuppressWarnings("deprecation")
     @Override
-    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return getColorStack(new ItemStack(this), state.getValue(COLOR));
     }
 

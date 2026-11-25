@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assorteddecorations:bone_decoration"
+        "recipe": "assorteddecorations:bone_decoration"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

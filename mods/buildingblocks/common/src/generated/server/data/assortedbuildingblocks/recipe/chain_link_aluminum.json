@@ -14,6 +14,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "fabric:tags_populated",
@@ -35,8 +36,12 @@
     }
   ],
   "key": {
-    "N": "#c:nuggets/aluminum",
-    "X": "#c:ingots/aluminum"
+    "N": {
+      "tag": "c:nuggets/aluminum"
+    },
+    "X": {
+      "tag": "c:ingots/aluminum"
+    }
   },
   "pattern": [
     " N ",

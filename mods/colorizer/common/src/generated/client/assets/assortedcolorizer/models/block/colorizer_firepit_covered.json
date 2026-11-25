@@ -7,7 +7,6 @@
       "wood": "minecraft:block/oak_planks"
     }
   },
-  "fabric:type": "assortedcolorizer:colorizer",
   "loader": "assortedcolorizer:colorizer",
   "textures": {
     "particle": "assortedcolorizer:block/colorizer"

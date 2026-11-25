@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.HoneycombItem;
@@ -25,7 +25,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.WeatheringCopper.WeatherState;
-import net.minecraft.world.level.block.WeatheringCopperCollection;
+import com.grim3212.assorted.displays.common.blocks.CopperFamily;
+import com.grim3212.assorted.lib.registry.IRegistryObject;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
@@ -111,7 +112,7 @@ final class DisplayCaseTests {
     }
 
     private static DisplayCaseBlockEntity caseAt(GameTestHelper helper, BlockPos rel) {
-        return helper.getBlockEntity(rel, DisplayCaseBlockEntity.class);
+        return helper.<DisplayCaseBlockEntity>getBlockEntity(rel);
     }
 
     private static void use(GameTestHelper helper, ServerPlayer player, ItemStack held, BlockHitResult hit) {
@@ -223,13 +224,13 @@ final class DisplayCaseTests {
         helper.setBlock(MAIN, facing(DisplaysBlocks.WOODEN_DISPLAY_CASE.get(), Direction.NORTH));
         BlockState state = helper.getBlockState(MAIN);
 
-        helper.assertValueEqual(state.getAnalogOutputSignal(helper.getLevel(), helper.absolutePos(MAIN), Direction.UP), 0, "the signal out of an empty case");
+        helper.assertValueEqual(state.getAnalogOutputSignal(helper.getLevel(), helper.absolutePos(MAIN)), 0, "the signal out of an empty case");
 
         DisplayCaseBlockEntity displayCase = caseAt(helper, MAIN);
         for (int slot = 0; slot < DisplayCaseBlock.SLOTS; slot++) {
             displayCase.setItem(slot, new ItemStack(Items.STICK));
         }
-        helper.assertValueEqual(state.getAnalogOutputSignal(helper.getLevel(), helper.absolutePos(MAIN), Direction.UP), 15, "the signal out of a full case");
+        helper.assertValueEqual(state.getAnalogOutputSignal(helper.getLevel(), helper.absolutePos(MAIN)), 15, "the signal out of a full case");
 
         helper.succeed();
     }
@@ -317,7 +318,8 @@ final class DisplayCaseTests {
         List<String> wrong = new ArrayList<>();
         ServerLevel level = helper.getLevel();
 
-        WeatheringCopperCollection.zipApply(WeatheringCopperCollection.STATES, DisplaysBlocks.COPPER_DISPLAY_CASES.weathering(), (age, displayCase) -> {
+        for (WeatherState age : WeatherState.values()) {
+            IRegistryObject<DisplayCaseBlock> displayCase = DisplaysBlocks.COPPER_DISPLAY_CASES.weathering().pick(age);
             DisplayCaseBlock block = displayCase.get();
             boolean shouldOxidise = age != WeatherState.OXIDIZED;
             helper.setBlock(MAIN, facing(block, Direction.NORTH));
@@ -327,22 +329,22 @@ final class DisplayCaseTests {
             // the loaders' oxidation registries, which load later, so it is the thing to assert.
             if (helper.getBlockState(MAIN).isRandomlyTicking() != shouldOxidise) {
                 wrong.add(name(block) + (shouldOxidise ? " is not randomly ticked, so it never oxidises" : " is randomly ticked but has nowhere to go"));
-                return;
+                continue;
             }
             if (!shouldOxidise) {
-                return;
+                continue;
             }
 
             Optional<BlockState> next = ((WeatheringDisplayCaseBlock) block).getNext(helper.getBlockState(MAIN));
             if (next.isEmpty()) {
                 wrong.add(name(block) + " has no next oxidation stage");
-                return;
+                continue;
             }
 
             // Exactly what ChangeOverTimeBlock#changeOverTime does once its roll succeeds.
             level.setBlockAndUpdate(helper.absolutePos(MAIN), next.get());
 
-            Block expected = DisplaysBlocks.COPPER_DISPLAY_CASES.weathering().pick(age.next()).get();
+            Block expected = DisplaysBlocks.COPPER_DISPLAY_CASES.weathering().pick(CopperFamily.next(age)).get();
             if (!helper.getBlockState(MAIN).is(expected)) {
                 wrong.add(name(block) + " became " + name(helper.getBlockState(MAIN).getBlock()) + ", not " + name(expected));
             }
@@ -352,9 +354,9 @@ final class DisplayCaseTests {
             if (helper.getBlockState(MAIN).getValue(DisplayCaseBlock.FACING) != Direction.NORTH) {
                 wrong.add(name(block) + " turned when it oxidised");
             }
-        });
+        }
 
-        if (helper.getEntities(EntityTypes.ITEM).stream().anyMatch(item -> item.getItem().is(Items.DIAMOND))) {
+        if (helper.getEntities(EntityType.ITEM).stream().anyMatch(item -> item.getItem().is(Items.DIAMOND))) {
             wrong.add("a diamond was dropped while oxidising - the block entity was removed rather than kept");
         }
 
@@ -467,7 +469,7 @@ final class DisplayCaseTests {
     }
 
     private static void assertDropped(GameTestHelper helper, net.minecraft.world.item.Item item, int count) {
-        int dropped = helper.getEntities(EntityTypes.ITEM).stream().mapToInt(entity -> entity.getItem().is(item) ? entity.getItem().getCount() : 0).sum();
+        int dropped = helper.getEntities(EntityType.ITEM).stream().mapToInt(entity -> entity.getItem().is(item) ? entity.getItem().getCount() : 0).sum();
         helper.assertValueEqual(dropped, count, "dropped " + item);
     }
 }

@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedlights:illumination_plate"
+        "recipe": "assortedlights:illumination_plate"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

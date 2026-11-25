@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:polished_obsidian_slab_from_obsidian_stonecutting"
+        "recipe": "assortedbuildingblocks:polished_obsidian_slab_from_obsidian_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

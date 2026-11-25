@@ -6,8 +6,6 @@ import com.grim3212.assorted.lib.crafting.BurnTimes;
 import com.grim3212.assorted.lib.registry.IRegistryObject;
 import com.grim3212.assorted.lib.registry.RegistryProvider;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -44,7 +42,12 @@ public class BuildingBlocksBlocks {
 
     /** With an item that burns in a furnace for {@code burnTicks}, or not at all for 0. */
     public static <T extends Block> IRegistryObject<T> register(String name, Function<BlockBehaviour.Properties, ? extends T> factory, int burnTicks) {
-        return register(name, factory, block -> item(name, block, burnTicks));
+        IRegistryObject<T> block = registerNoItem(name, factory);
+        IRegistryObject<Item> item = ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        if (burnTicks > 0) {
+            BurnTimes.add(item, burnTicks);
+        }
+        return block;
     }
 
     private static <T extends Block> IRegistryObject<T> register(String name, Function<BlockBehaviour.Properties, ? extends T> factory, Function<IRegistryObject<T>, Supplier<? extends Item>> itemCreator) {
@@ -54,31 +57,11 @@ public class BuildingBlocksBlocks {
     }
 
     private static <T extends Block> IRegistryObject<T> registerNoItem(String name, Function<BlockBehaviour.Properties, ? extends T> factory) {
-        // Since 1.21.2 every block has to know its own id before it is constructed, so the
-        // properties are built here where the registration name is known.
-        final ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
-        return BLOCKS.register(name, () -> factory.apply(BlockBehaviour.Properties.of().setId(key)));
-    }
-
-    private static Supplier<BlockItem> item(final String name, final IRegistryObject<? extends Block> block, final int burnTicks) {
-        final ResourceKey<Item> key = itemKey(name);
-        return () -> {
-            Item.Properties props = new Item.Properties().useBlockDescriptionPrefix().setId(key);
-            return new BlockItem(block.get(), burnTicks > 0 ? props.cookingFuel(BurnTimes.key(Constants.MOD_ID, burnTicks)) : props);
-        };
+        return BLOCKS.register(name, () -> factory.apply(BlockBehaviour.Properties.of()));
     }
 
     private static <T extends Block> IRegistryObject<T> registerColorChanging(String name, Function<BlockBehaviour.Properties, ? extends T> factory) {
-        return register(name, factory, block -> colorChangingItem(name, block));
-    }
-
-    private static Supplier<BlockItem> colorChangingItem(final String name, final IRegistryObject<? extends Block> block) {
-        final ResourceKey<Item> key = itemKey(name);
-        return () -> new ColorChangingItem(block.get(), new Item.Properties().useBlockDescriptionPrefix().setId(key));
-    }
-
-    private static ResourceKey<Item> itemKey(String name) {
-        return ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
+        return register(name, factory, block -> () -> new ColorChangingItem(block.get(), new Item.Properties()));
     }
 
     public static void init() {

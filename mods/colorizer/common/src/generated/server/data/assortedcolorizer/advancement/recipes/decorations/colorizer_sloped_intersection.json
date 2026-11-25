@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedcolorizer:colorizer_sloped_intersection"
+        "recipe": "assortedcolorizer:colorizer_sloped_intersection"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

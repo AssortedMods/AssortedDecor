@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:polished_redstone",
+  "ingredient": {
+    "item": "assortedbuildingblocks:polished_redstone"
+  },
   "result": {
     "count": 2,
     "id": "assortedbuildingblocks:polished_redstone_slab"

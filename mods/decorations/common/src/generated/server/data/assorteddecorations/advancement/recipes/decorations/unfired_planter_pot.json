@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assorteddecorations:unfired_planter_pot"
+        "recipe": "assorteddecorations:unfired_planter_pot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

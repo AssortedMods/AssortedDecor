@@ -6,7 +6,7 @@ import com.grim3212.assorted.colorizer.common.blocks.colorizer.*;
 import com.grim3212.assorted.lib.registry.IRegistryObject;
 import com.grim3212.assorted.lib.registry.RegistryProvider;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -28,7 +28,7 @@ public class ColorizerBlocks {
     // Blocks and their item forms get registered before other items
     public static final RegistryProvider<Item> ITEMS = RegistryProvider.create(Registries.ITEM, Constants.MOD_ID).aliasFrom(Constants.FAMILY_ID);
 
-    public static final IRegistryObject<ColorizerBlock> COLORIZER = register("colorizer", props -> new ColorizerFullCubeBlock(colorizer(props).lightLevel(BlockState::getLightEmission)));
+    public static final IRegistryObject<ColorizerBlock> COLORIZER = register("colorizer", props -> new ColorizerFullCubeBlock(colorizer(props)));
     public static final IRegistryObject<ColorizerBlock> COLORIZER_CHAIR = register("colorizer_chair", props -> new ColorizerChairBlock(colorizer(props)));
     public static final IRegistryObject<ColorizerBlock> COLORIZER_TABLE = register("colorizer_table", props -> new ColorizerTableBlock(colorizer(props)));
     public static final IRegistryObject<ColorizerBlock> COLORIZER_COUNTER = register("colorizer_counter", props -> new ColorizerCounterBlock(colorizer(props)));
@@ -57,7 +57,7 @@ public class ColorizerBlocks {
     public static final IRegistryObject<ColorizerBeamBlock> COLORIZER_BEAM = register("colorizer_beam", props -> new ColorizerBeamBlock(colorizer(props)));
     public static final IRegistryObject<ColorizerColumnBlock> COLORIZER_COLUMN = register("colorizer_column", props -> new ColorizerColumnBlock(colorizer(props)));
 
-    public static final IRegistryObject<ColorizerBlock> COLORIZER_CHIMNEY = register("colorizer_chimney", props -> new ColorizerChimneyBlock(colorizer(props).lightLevel(BlockState::getLightEmission)));
+    public static final IRegistryObject<ColorizerBlock> COLORIZER_CHIMNEY = register("colorizer_chimney", props -> new ColorizerChimneyBlock(colorizer(props)));
     public static final IRegistryObject<ColorizerBlock> COLORIZER_FIREPLACE = register("colorizer_fireplace", props -> new ColorizerFireplaceBlock(colorizer(props)));
     public static final IRegistryObject<ColorizerBlock> COLORIZER_FIRERING = register("colorizer_firering", props -> new ColorizerFireringBlock(colorizer(props)));
     public static final IRegistryObject<ColorizerBlock> COLORIZER_FIREPIT = register("colorizer_firepit", props -> new ColorizerFirepitBlock(false, colorizer(props)));
@@ -82,19 +82,11 @@ public class ColorizerBlocks {
     }
 
     private static <T extends Block> IRegistryObject<T> registerNoItem(String name, Function<BlockBehaviour.Properties, ? extends T> factory) {
-        // Since 1.21.2 every block has to know its own id before it is constructed, so the
-        // properties are built here where the registration name is known.
-        final ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
-        return BLOCKS.register(name, () -> factory.apply(BlockBehaviour.Properties.of().setId(key)));
+        return BLOCKS.register(name, () -> factory.apply(BlockBehaviour.Properties.of()));
     }
 
     private static Supplier<BlockItem> item(final String name, final IRegistryObject<? extends Block> block) {
-        final ResourceKey<Item> key = itemKey(name);
-        return () -> new BlockItem(block.get(), new Item.Properties().useBlockDescriptionPrefix().setId(key));
-    }
-
-    private static ResourceKey<Item> itemKey(String name) {
-        return ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
+        return () -> new BlockItem(block.get(), new Item.Properties());
     }
 
     public static List<IRegistryObject<? extends Block>> colorizerBlocks() {

@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
+import static com.grim3212.assorted.lib.test.TestSupport.whenTestEnds;
+
 /**
  * Times the light engine over a 7x7x7 cube of colorizers against the same cube of real blocks, on
  * its own synchronous {@link LevelLightEngine} so the propagation itself can be timed on the server
@@ -66,7 +68,7 @@ final class LightBenchmark {
                 }
             }
         }
-        helper.runBeforeTestEnd(() -> {
+        whenTestEnds(helper, () -> {
             cube.forEach(rel -> helper.setBlock(rel, Blocks.AIR));
             helper.setBlock(centreRel, Blocks.AIR);
         });
@@ -158,7 +160,7 @@ final class LightBenchmark {
         LevelLightEngine engine = new LevelLightEngine(level.getChunkSource(), true, false);
         for (int cx = SectionPos.blockToSectionCoord(min.getX()); cx <= SectionPos.blockToSectionCoord(max.getX()); cx++) {
             for (int cz = SectionPos.blockToSectionCoord(min.getZ()); cz <= SectionPos.blockToSectionCoord(max.getZ()); cz++) {
-                for (int sy = level.getMinSectionY(); sy <= level.getMaxSectionY(); sy++) {
+                for (int sy = level.getMinSection(); sy < level.getMaxSection(); sy++) {
                     engine.updateSectionStatus(SectionPos.of(cx, sy, cz), false);
                 }
                 engine.setLightEnabled(new ChunkPos(cx, cz), true);

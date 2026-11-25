@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,10 +14,15 @@
     }
   ],
   "ingredients": [
-    "assortedpaint:paint_roller_yellow",
-    "#c:concrete_powders"
+    {
+      "item": "assortedpaint:paint_roller_yellow"
+    },
+    {
+      "tag": "c:concrete_powders"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "minecraft:yellow_concrete_powder"
   }
 }

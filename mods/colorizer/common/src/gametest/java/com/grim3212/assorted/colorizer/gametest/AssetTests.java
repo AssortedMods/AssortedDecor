@@ -15,7 +15,7 @@ import com.grim3212.assorted.colorizer.common.helpers.ColorizerCreativeItems;
 import com.grim3212.assorted.lib.registry.IRegistryObject;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -69,7 +69,7 @@ final class AssetTests {
         List<String> missing = new ArrayList<>();
 
         for (Map.Entry<ResourceKey<Block>, Block> entry : BuiltInRegistries.BLOCK.entrySet()) {
-            Identifier id = entry.getKey().identifier();
+            ResourceLocation id = entry.getKey().location();
             if (!Constants.MOD_ID.equals(id.getNamespace())) {
                 continue;
             }
@@ -82,11 +82,11 @@ final class AssetTests {
         }
 
         for (Map.Entry<ResourceKey<Item>, Item> entry : BuiltInRegistries.ITEM.entrySet()) {
-            Identifier id = entry.getKey().identifier();
+            ResourceLocation id = entry.getKey().location();
             if (!Constants.MOD_ID.equals(id.getNamespace())) {
                 continue;
             }
-            if (!resourceExists("/assets/" + id.getNamespace() + "/items/" + id.getPath() + ".json")) {
+            if (!resourceExists("/assets/" + id.getNamespace() + "/models/item/" + id.getPath() + ".json")) {
                 missing.add("item model for " + id);
             }
             if (!lang.has(entry.getValue().getDescriptionId())) {
@@ -99,9 +99,9 @@ final class AssetTests {
     }
 
     /**
-     * Every colorizer item json names the {@code assortedcolorizer:colorizer} item model type. A plain
-     * {@code minecraft:model} bakes the empty colorizer once and nothing warns. What the model
-     * draws is checked by {@code ColorizerClientGameTests}.
+     * Every colorizer item model bakes through a colorizer loader, its own or a parent's: only that
+     * model resolves a stack to its stored block through its item overrides. An item model that
+     * reaches a plain template instead bakes the empty colorizer once and nothing warns.
      */
     private static void colorizerItemsDrawTheirStoredBlock(GameTestHelper helper) {
         List<String> wrong = new ArrayList<>();
@@ -114,12 +114,10 @@ final class AssetTests {
             }
             checked++;
 
-            Identifier id = BuiltInRegistries.ITEM.getKey(item);
-            JsonObject json = readJson("/assets/" + id.getNamespace() + "/items/" + id.getPath() + ".json");
-            JsonObject model = json == null ? null : json.getAsJsonObject("model");
-            String type = model != null && model.has("type") ? model.get("type").getAsString() : null;
-            if (!(Constants.MOD_ID + ":colorizer").equals(type)) {
-                wrong.add(id + " is drawn by " + type);
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            String loader = inheritedLoader(id.withPrefix("item/"));
+            if (!COLORIZER_LOADERS.contains(loader)) {
+                wrong.add(id + " is drawn by " + loader);
             }
         }
 
@@ -128,50 +126,78 @@ final class AssetTests {
         helper.succeed();
     }
 
+    /** The loaders this mod registers, spelled out: their classes are client only. */
+    private static final List<String> COLORIZER_LOADERS = List.of(Constants.MOD_ID + ":colorizer", Constants.MOD_ID + ":colorizer_obj");
+
+    /** The {@code loader} a model json or the nearest of its parents in this mod names, or null. */
+    private static String inheritedLoader(ResourceLocation model) {
+        for (int depth = 0; depth < 8 && model != null && Constants.MOD_ID.equals(model.getNamespace()); depth++) {
+            JsonObject json = readJson("/assets/" + model.getNamespace() + "/models/" + model.getPath() + ".json");
+            if (json == null) {
+                return null;
+            }
+            if (json.has("loader")) {
+                return json.get("loader").getAsString();
+            }
+            model = json.has("parent") ? ResourceLocation.parse(json.get("parent").getAsString()) : null;
+        }
+        return null;
+    }
+
     /**
-     * Every custom blockstate model and loader model carries both loaders' keys: NeoForge reads
-     * {@code "type"} and {@code "loader"}, Fabric only {@code "fabric:type"}. With only NeoForge's
-     * key, Fabric loads a plain static model and nothing warns.
+     * Every colorizer block's blockstate reaches a colorizer loader model, named by the one
+     * {@code "loader"} key both loaders read in 1.21.1 (Fabric through AssortedLib). A blockstate
+     * pointing at a plain template bakes it once and draws the empty colorizer whatever is stored,
+     * and the 26.x keys - a variant {@code "type"}, a model's {@code "fabric:type"} - are read by
+     * neither loader here, so a json still leaning on one is wrong.
      */
     private static void loaderModelsAreReadOnBothLoaders(GameTestHelper helper) {
         List<String> wrong = new ArrayList<>();
-        List<String> checkedModels = new ArrayList<>();
-        int customVariants = 0;
+        int loaderModels = 0;
 
-        for (Map.Entry<ResourceKey<Block>, Block> entry : BuiltInRegistries.BLOCK.entrySet()) {
-            Identifier id = entry.getKey().identifier();
-            if (!Constants.MOD_ID.equals(id.getNamespace())) {
-                continue;
-            }
+        for (IRegistryObject<? extends Block> registered : ColorizerBlocks.colorizerBlocks()) {
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(registered.get());
             JsonObject blockstate = readJson("/assets/" + id.getNamespace() + "/blockstates/" + id.getPath() + ".json");
             if (blockstate == null) {
+                wrong.add("no blockstate for " + id);
                 continue;
             }
 
+            boolean reachesLoader = false;
             for (JsonObject variant : blockstateVariants(blockstate)) {
-                if (variant.has("type")) {
-                    customVariants++;
-                    if (!variant.get("type").equals(variant.get("fabric:type"))) {
-                        wrong.add("blockstate " + id.getPath() + " has type " + variant.get("type") + " but fabric:type " + variant.get("fabric:type"));
-                    }
+                if (variant.has("type") || variant.has("fabric:type")) {
+                    wrong.add("blockstate " + id.getPath() + " still has the 26.x key " + (variant.has("type") ? "type" : "fabric:type"));
                 }
 
                 String model = variant.has("model") ? variant.get("model").getAsString() : null;
-                if (model == null || checkedModels.contains(model) || !model.startsWith(Constants.MOD_ID + ":")) {
+                if (model == null || !model.startsWith(Constants.MOD_ID + ":")) {
                     continue;
                 }
-                checkedModels.add(model);
-
-                Identifier modelId = Identifier.parse(model);
+                ResourceLocation modelId = ResourceLocation.parse(model);
                 JsonObject json = readJson("/assets/" + modelId.getNamespace() + "/models/" + modelId.getPath() + ".json");
-                if (json != null && json.has("loader") && !json.get("loader").equals(json.get("fabric:type"))) {
-                    wrong.add("model " + model + " has loader " + json.get("loader") + " but fabric:type " + json.get("fabric:type"));
+                if (json == null) {
+                    wrong.add("blockstate " + id.getPath() + " names " + model + ", which does not exist");
+                    continue;
                 }
+                if (json.has("fabric:type")) {
+                    wrong.add("model " + model + " still has the 26.x key fabric:type");
+                }
+                if (json.has("loader")) {
+                    loaderModels++;
+                    if (COLORIZER_LOADERS.contains(json.get("loader").getAsString())) {
+                        reachesLoader = true;
+                    } else {
+                        wrong.add("model " + model + " names loader " + json.get("loader"));
+                    }
+                }
+            }
+            if (!reachesLoader) {
+                wrong.add("no variant of " + id.getPath() + " reaches a colorizer loader model");
             }
         }
 
-        helper.assertTrue(customVariants > 0, "no custom blockstate variants were found to check");
-        helper.assertTrue(wrong.isEmpty(), wrong.size() + " json(s) Fabric would read as static: " + String.join("; ", wrong));
+        helper.assertTrue(loaderModels > 0, "no colorizer loader models were found to check");
+        helper.assertTrue(wrong.isEmpty(), wrong.size() + " colorizer json(s) would draw a static model: " + String.join("; ", wrong));
         helper.succeed();
     }
 
@@ -186,8 +212,8 @@ final class AssetTests {
         List<String> failed = new ArrayList<>();
 
         recipes.listMatchingResources(server.getResourceManager()).forEach((file, resource) -> {
-            Identifier id = recipes.fileToId(file);
-            if (!id.getNamespace().equals(Constants.MOD_ID) || server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, id)).isPresent()) {
+            ResourceLocation id = recipes.fileToId(file);
+            if (!id.getNamespace().equals(Constants.MOD_ID) || server.getRecipeManager().byKey(id).isPresent()) {
                 return;
             }
 
@@ -212,7 +238,7 @@ final class AssetTests {
      */
     private static void everyItemTagHasAName(GameTestHelper helper) {
         Language language = Language.getInstance();
-        List<String> missing = helper.getLevel().registryAccess().lookupOrThrow(Registries.ITEM).getTags()
+        List<String> missing = helper.getLevel().registryAccess().lookupOrThrow(Registries.ITEM).listTags()
                 .map(tag -> tag.key().location())
                 .filter(id -> !"minecraft".equals(id.getNamespace()))
                 .map(id -> "tag.item." + id.getNamespace() + "." + id.getPath().replace('/', '.'))
@@ -238,7 +264,7 @@ final class AssetTests {
         List<String> clashes = new ArrayList<>();
         int checked = 0;
         for (RecipeHolder<CraftingRecipe> ours : crafting) {
-            if (!Constants.MOD_ID.equals(ours.id().identifier().getNamespace())) {
+            if (!Constants.MOD_ID.equals(ours.id().getNamespace())) {
                 continue;
             }
             Optional<CraftingInput> grid = grid(ours.value());
@@ -248,7 +274,7 @@ final class AssetTests {
             checked++;
             for (RecipeHolder<CraftingRecipe> other : crafting) {
                 if (other != ours && other.value().matches(grid.get(), helper.getLevel())) {
-                    clashes.add(ours.id().identifier() + " is also " + other.id().identifier());
+                    clashes.add(ours.id() + " is also " + other.id());
                 }
             }
         }
@@ -261,15 +287,15 @@ final class AssetTests {
     private static Optional<CraftingInput> grid(CraftingRecipe recipe) {
         List<ItemStack> items = new ArrayList<>();
         if (recipe instanceof ShapedRecipe shaped) {
-            for (Optional<Ingredient> ingredient : shaped.getIngredients()) {
-                items.add(ingredient.map(AssetTests::first).orElse(ItemStack.EMPTY));
+            for (Ingredient ingredient : shaped.getIngredients()) {
+                items.add(first(ingredient));
             }
             return Optional.of(CraftingInput.of(shaped.getWidth(), shaped.getHeight(), items));
         }
-        if (recipe.placementInfo().isImpossibleToPlace()) {
+        if (recipe.isSpecial()) {
             return Optional.empty();
         }
-        recipe.placementInfo().ingredients().forEach(ingredient -> items.add(first(ingredient)));
+        recipe.getIngredients().forEach(ingredient -> items.add(first(ingredient)));
         if (items.isEmpty() || items.size() > 9) {
             return Optional.empty();
         }
@@ -282,7 +308,8 @@ final class AssetTests {
     }
 
     private static ItemStack first(Ingredient ingredient) {
-        return ingredient.items().findFirst().map(Holder::value).map(ItemStack::new).orElse(ItemStack.EMPTY);
+        ItemStack[] items = ingredient.getItems();
+        return items.length == 0 ? ItemStack.EMPTY : items[0].copy();
     }
 
     @SuppressWarnings("unchecked")

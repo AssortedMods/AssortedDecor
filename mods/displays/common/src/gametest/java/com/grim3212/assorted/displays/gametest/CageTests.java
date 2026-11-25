@@ -14,13 +14,14 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.GameType;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -51,20 +52,19 @@ final class CageTests {
         BlockPos pos = helper.absolutePos(MAIN);
 
         helper.setBlock(MAIN, DisplaysBlocks.CAGE.get());
-        CageBlockEntity cage = helper.getBlockEntity(MAIN, CageBlockEntity.class);
+        CageBlockEntity cage = helper.<CageBlockEntity>getBlockEntity(MAIN);
 
         ItemStack egg = new ItemStack(Items.PIG_SPAWN_EGG);
         helper.assertTrue(CageBlockEntity.isValidCage(egg) != null, "cage rejected a spawn egg");
         cage.getItemStackStorageHandler().setStackInSlot(0, egg);
 
         Entity caged = cage.getCachedEntity();
-        helper.assertTrue(caged != null && caged.getType() == EntityTypes.PIG, "cage did not build a pig out of the spawn egg");
-        // The display mob is never added to a level, so it has to carry a spawner's display id: on a
-        // client level every entity is built with id 0, and Entity#getId throws on that. Rendering
-        // reaches it for every living entity, so an unmarked mob crashes the client (see
-        // CageBlockEntity#storeEntity).
-        helper.assertValueEqual(caged.getId(), -1, "the caged mob's entity id, which marks it as a display entity,");
-        helper.assertTrue(level.getBlockState(pos).getAnalogOutputSignal(level, pos, Direction.UP) > 0,
+        helper.assertTrue(caged != null && caged.getType() == EntityType.PIG, "cage did not build a pig out of the spawn egg");
+        // The display mob is never added to a level. Rendering any living entity reads its id, and on
+        // 1.21.1 an entity is given one from a counter as it is built, so it has one without joining a
+        // level (see CageBlockEntity#storeEntity).
+        helper.assertTrue(caged.getId() > 0, "the caged mob was built without an entity id");
+        helper.assertTrue(level.getBlockState(pos).getAnalogOutputSignal(level, pos) > 0,
                 "a stocked cage gave a comparator nothing to read");
 
         helper.destroyBlock(MAIN);
@@ -77,7 +77,7 @@ final class CageTests {
      */
     private static void cageShowsAMobFromATaggedComponent(GameTestHelper helper) {
         helper.setBlock(MAIN, DisplaysBlocks.CAGE.get());
-        CageBlockEntity cage = helper.getBlockEntity(MAIN, CageBlockEntity.class);
+        CageBlockEntity cage = helper.<CageBlockEntity>getBlockEntity(MAIN);
 
         ItemStack stick = new ItemStack(Items.STICK);
         helper.assertTrue(CageBlockEntity.isValidCage(stick) == null, "cage took a stick with no mob in it");
@@ -87,12 +87,13 @@ final class CageTests {
         rotation.add(FloatTag.valueOf(90.0F));
         rotation.add(FloatTag.valueOf(0.0F));
         pig.put("Rotation", rotation);
-        stick.set(DataComponents.ENTITY_DATA, TypedEntityData.of(EntityTypes.PIG, pig));
+        pig.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(EntityType.PIG).toString());
+        stick.set(DataComponents.ENTITY_DATA, CustomData.of(pig));
         helper.assertTrue(CageBlockEntity.isValidCage(stick) != null, "cage rejected an item holding a mob in a tagged component");
 
         cage.getItemStackStorageHandler().setStackInSlot(0, stick);
         Entity caged = cage.getCachedEntity();
-        helper.assertTrue(caged != null && caged.getType() == EntityTypes.PIG, "cage did not build a pig out of the tagged component");
+        helper.assertTrue(caged != null && caged.getType() == EntityType.PIG, "cage did not build a pig out of the tagged component");
         // A body a frame behind its own turn is drawn swinging between the two angles.
         LivingEntity living = (LivingEntity) caged;
         helper.assertValueEqual(living.yBodyRotO, living.yBodyRot, "the caged mob's body angle a frame ago");

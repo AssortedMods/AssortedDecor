@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedlights:bone_lantern"
+        "recipe": "assortedlights:bone_lantern"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

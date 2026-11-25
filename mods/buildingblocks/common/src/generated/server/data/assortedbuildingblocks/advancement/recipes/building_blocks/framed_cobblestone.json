@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:framed_cobblestone"
+        "recipe": "assortedbuildingblocks:framed_cobblestone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

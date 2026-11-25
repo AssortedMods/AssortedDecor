@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:acacia_log",
+  "ingredient": {
+    "item": "minecraft:acacia_log"
+  },
   "result": {
+    "count": 1,
     "id": "minecraft:stripped_acacia_log"
   }
 }

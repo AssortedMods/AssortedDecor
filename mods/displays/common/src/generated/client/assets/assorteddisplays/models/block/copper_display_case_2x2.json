@@ -98,6 +98,7 @@
       ]
     }
   ],
+  "render_type": "minecraft:translucent",
   "textures": {
     "all": "assorteddisplays:block/copper_display_case",
     "particle": "assorteddisplays:block/copper_display_case",

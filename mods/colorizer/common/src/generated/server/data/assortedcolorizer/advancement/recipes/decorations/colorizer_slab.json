@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedcolorizer:colorizer_slab"
+        "recipe": "assortedcolorizer:colorizer_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

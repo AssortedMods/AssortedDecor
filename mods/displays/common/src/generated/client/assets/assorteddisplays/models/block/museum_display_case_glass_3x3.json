@@ -127,6 +127,7 @@
       ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
     "all": "assorteddisplays:block/museum_display_case",
     "particle": "assorteddisplays:block/museum_display_case",

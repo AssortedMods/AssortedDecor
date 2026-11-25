@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "#minecraft:mangrove_logs",
+  "ingredient": {
+    "tag": "minecraft:mangrove_logs"
+  },
   "result": {
     "count": 4,
     "id": "assortedbuildingblocks:framed_mangrove_plank_stairs"

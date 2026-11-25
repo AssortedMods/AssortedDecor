@@ -2,8 +2,6 @@
   "multipart": [
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_wall_post"
       },
       "when": {
@@ -12,19 +10,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
-        "model": "assortedcolorizer:block/colorizer_wall_side",
-        "uvlock": true
-      },
-      "when": {
-        "north": "low"
-      }
-    },
-    {
-      "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_wall_side",
         "uvlock": true,
         "y": 90
@@ -35,43 +20,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
-        "model": "assortedcolorizer:block/colorizer_wall_side",
-        "uvlock": true,
-        "y": 180
-      },
-      "when": {
-        "south": "low"
-      }
-    },
-    {
-      "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
-        "model": "assortedcolorizer:block/colorizer_wall_side",
-        "uvlock": true,
-        "y": 270
-      },
-      "when": {
-        "west": "low"
-      }
-    },
-    {
-      "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
-        "model": "assortedcolorizer:block/colorizer_wall_side_tall",
-        "uvlock": true
-      },
-      "when": {
-        "north": "tall"
-      }
-    },
-    {
-      "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_wall_side_tall",
         "uvlock": true,
         "y": 90
@@ -82,8 +30,34 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
+        "model": "assortedcolorizer:block/colorizer_wall_side",
+        "uvlock": true
+      },
+      "when": {
+        "north": "low"
+      }
+    },
+    {
+      "apply": {
+        "model": "assortedcolorizer:block/colorizer_wall_side_tall",
+        "uvlock": true
+      },
+      "when": {
+        "north": "tall"
+      }
+    },
+    {
+      "apply": {
+        "model": "assortedcolorizer:block/colorizer_wall_side",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "low"
+      }
+    },
+    {
+      "apply": {
         "model": "assortedcolorizer:block/colorizer_wall_side_tall",
         "uvlock": true,
         "y": 180
@@ -94,8 +68,16 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
+        "model": "assortedcolorizer:block/colorizer_wall_side",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "west": "low"
+      }
+    },
+    {
+      "apply": {
         "model": "assortedcolorizer:block/colorizer_wall_side_tall",
         "uvlock": true,
         "y": 270

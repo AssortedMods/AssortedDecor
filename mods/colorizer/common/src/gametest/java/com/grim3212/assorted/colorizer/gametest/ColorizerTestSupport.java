@@ -4,6 +4,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grim3212.assorted.colorizer.common.blocks.colorizer.ColorizerLampPost;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import static com.grim3212.assorted.lib.test.TestSupport.survivalPlayer;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -60,6 +63,16 @@ final class ColorizerTestSupport {
         } else {
             helper.setBlock(rel, state);
         }
+    }
+
+    /**
+     * A real player in creative, joined the way {@code TestSupport#survivalPlayer} joins one; vanilla's
+     * mock server players are never placed, so anything sent to them throws.
+     */
+    static ServerPlayer creativePlayer(GameTestHelper helper) {
+        ServerPlayer player = survivalPlayer(helper);
+        player.setGameMode(GameType.CREATIVE);
+        return player;
     }
 
     /**

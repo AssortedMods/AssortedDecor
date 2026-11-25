@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:block/cube_top",
   "textures": {
+    "particle": "assorteddecorations:block/planter_pot",
     "side": "assorteddecorations:block/planter_pot",
     "top": "minecraft:block/soul_sand"
   }

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:iron_brick_stairs_from_iron_block_stonecutting"
+        "recipe": "assortedbuildingblocks:iron_brick_stairs_from_iron_block_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

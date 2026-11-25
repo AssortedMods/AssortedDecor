@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:granite_tile_stairs_from_polished_granite_stonecutting"
+        "recipe": "assortedbuildingblocks:granite_tile_stairs_from_polished_granite_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assorteddecorations:unfired_clay_decoration"
+        "recipe": "assorteddecorations:unfired_clay_decoration"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

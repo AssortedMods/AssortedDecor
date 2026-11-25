@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:jungle_parquet",
+  "ingredient": {
+    "item": "assortedbuildingblocks:jungle_parquet"
+  },
   "result": {
     "count": 2,
     "id": "assortedbuildingblocks:jungle_parquet_slab"

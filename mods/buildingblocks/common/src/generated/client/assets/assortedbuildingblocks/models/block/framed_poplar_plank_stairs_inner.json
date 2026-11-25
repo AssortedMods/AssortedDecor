@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/inner_stairs",
-  "textures": {
-    "bottom": "assortedbuildingblocks:block/building/framed_poplar_planks",
-    "side": "assortedbuildingblocks:block/building/framed_poplar_planks",
-    "top": "assortedbuildingblocks:block/building/framed_poplar_planks"
-  }
-}

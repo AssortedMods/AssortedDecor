@@ -1,62 +1,122 @@
 {
   "variants": {
-    "facing=east,open=false,top=false": {
+    "facing=east,open=false,powered=false,top=false": {
       "model": "assortedgates:block/castle_gate"
     },
-    "facing=east,open=false,top=true": {
+    "facing=east,open=false,powered=false,top=true": {
       "model": "assortedgates:block/castle_gate"
     },
-    "facing=east,open=true,top=false": {
+    "facing=east,open=false,powered=true,top=false": {
+      "model": "assortedgates:block/castle_gate"
+    },
+    "facing=east,open=false,powered=true,top=true": {
+      "model": "assortedgates:block/castle_gate"
+    },
+    "facing=east,open=true,powered=false,top=false": {
       "model": "assortedgates:block/castle_gate_open"
     },
-    "facing=east,open=true,top=true": {
+    "facing=east,open=true,powered=false,top=true": {
       "model": "assortedgates:block/castle_gate_open_top"
     },
-    "facing=north,open=false,top=false": {
+    "facing=east,open=true,powered=true,top=false": {
+      "model": "assortedgates:block/castle_gate_open"
+    },
+    "facing=east,open=true,powered=true,top=true": {
+      "model": "assortedgates:block/castle_gate_open_top"
+    },
+    "facing=north,open=false,powered=false,top=false": {
       "model": "assortedgates:block/castle_gate",
       "y": 270
     },
-    "facing=north,open=false,top=true": {
+    "facing=north,open=false,powered=false,top=true": {
       "model": "assortedgates:block/castle_gate",
       "y": 270
     },
-    "facing=north,open=true,top=false": {
+    "facing=north,open=false,powered=true,top=false": {
+      "model": "assortedgates:block/castle_gate",
+      "y": 270
+    },
+    "facing=north,open=false,powered=true,top=true": {
+      "model": "assortedgates:block/castle_gate",
+      "y": 270
+    },
+    "facing=north,open=true,powered=false,top=false": {
       "model": "assortedgates:block/castle_gate_open",
       "y": 270
     },
-    "facing=north,open=true,top=true": {
+    "facing=north,open=true,powered=false,top=true": {
       "model": "assortedgates:block/castle_gate_open_top",
       "y": 270
     },
-    "facing=south,open=false,top=false": {
+    "facing=north,open=true,powered=true,top=false": {
+      "model": "assortedgates:block/castle_gate_open",
+      "y": 270
+    },
+    "facing=north,open=true,powered=true,top=true": {
+      "model": "assortedgates:block/castle_gate_open_top",
+      "y": 270
+    },
+    "facing=south,open=false,powered=false,top=false": {
       "model": "assortedgates:block/castle_gate",
       "y": 90
     },
-    "facing=south,open=false,top=true": {
+    "facing=south,open=false,powered=false,top=true": {
       "model": "assortedgates:block/castle_gate",
       "y": 90
     },
-    "facing=south,open=true,top=false": {
+    "facing=south,open=false,powered=true,top=false": {
+      "model": "assortedgates:block/castle_gate",
+      "y": 90
+    },
+    "facing=south,open=false,powered=true,top=true": {
+      "model": "assortedgates:block/castle_gate",
+      "y": 90
+    },
+    "facing=south,open=true,powered=false,top=false": {
       "model": "assortedgates:block/castle_gate_open",
       "y": 90
     },
-    "facing=south,open=true,top=true": {
+    "facing=south,open=true,powered=false,top=true": {
       "model": "assortedgates:block/castle_gate_open_top",
       "y": 90
     },
-    "facing=west,open=false,top=false": {
+    "facing=south,open=true,powered=true,top=false": {
+      "model": "assortedgates:block/castle_gate_open",
+      "y": 90
+    },
+    "facing=south,open=true,powered=true,top=true": {
+      "model": "assortedgates:block/castle_gate_open_top",
+      "y": 90
+    },
+    "facing=west,open=false,powered=false,top=false": {
       "model": "assortedgates:block/castle_gate",
       "y": 180
     },
-    "facing=west,open=false,top=true": {
+    "facing=west,open=false,powered=false,top=true": {
       "model": "assortedgates:block/castle_gate",
       "y": 180
     },
-    "facing=west,open=true,top=false": {
+    "facing=west,open=false,powered=true,top=false": {
+      "model": "assortedgates:block/castle_gate",
+      "y": 180
+    },
+    "facing=west,open=false,powered=true,top=true": {
+      "model": "assortedgates:block/castle_gate",
+      "y": 180
+    },
+    "facing=west,open=true,powered=false,top=false": {
       "model": "assortedgates:block/castle_gate_open",
       "y": 180
     },
-    "facing=west,open=true,top=true": {
+    "facing=west,open=true,powered=false,top=true": {
+      "model": "assortedgates:block/castle_gate_open_top",
+      "y": 180
+    },
+    "facing=west,open=true,powered=true,top=false": {
+      "model": "assortedgates:block/castle_gate_open",
+      "y": 180
+    },
+    "facing=west,open=true,powered=true,top=true": {
       "model": "assortedgates:block/castle_gate_open_top",
       "y": 180
     }

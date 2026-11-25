@@ -12,7 +12,7 @@ import com.grim3212.assorted.lib.registry.IRegistryObject;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
@@ -25,9 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
-import net.minecraft.world.item.crafting.display.SlotDisplay;
-import net.minecraft.world.item.crafting.display.StonecutterRecipeDisplay;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
@@ -35,10 +33,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.WallBlock;
-import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WallSide;
-import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -166,9 +162,9 @@ final class BuildingBlockTests {
         helper.setBlock(middle, Block.updateFromNeighbourShapes(placed, helper.getLevel(), helper.absolutePos(middle)));
 
         BlockState wall = helper.getBlockState(middle);
-        helper.assertTrue(wall.getValue(WallBlock.WEST) != WallSide.NONE, "an lapis brick wall does not join the cobblestone wall beside it");
-        helper.assertTrue(wall.getValue(WallBlock.EAST) != WallSide.NONE, "an lapis brick wall does not join the sandstone tile wall beside it");
-        helper.assertTrue(helper.getBlockState(middle.west()).getValue(WallBlock.EAST) != WallSide.NONE, "a cobblestone wall does not join the lapis brick wall beside it");
+        helper.assertTrue(wall.getValue(WallBlock.WEST_WALL) != WallSide.NONE, "an lapis brick wall does not join the cobblestone wall beside it");
+        helper.assertTrue(wall.getValue(WallBlock.EAST_WALL) != WallSide.NONE, "an lapis brick wall does not join the sandstone tile wall beside it");
+        helper.assertTrue(helper.getBlockState(middle.west()).getValue(WallBlock.EAST_WALL) != WallSide.NONE, "a cobblestone wall does not join the lapis brick wall beside it");
         helper.succeed();
     }
 
@@ -179,15 +175,11 @@ final class BuildingBlockTests {
     private static void woodBuildingBlocksBurnAsTheirPlanksDo(GameTestHelper helper) {
         List<String> wrong = new ArrayList<>();
         BlockPos block = new BlockPos(1, 2, 1);
-        // Burn times resolve against the furnace they burn in.
-        BlockPos furnace = new BlockPos(4, 2, 4);
-        helper.setBlock(furnace, Blocks.FURNACE);
-        LootContext inFurnace = Services.PLATFORM.containerProcessContext(helper.getLevel(), helper.getBlockEntity(furnace, FurnaceBlockEntity.class), List.of());
         for (WoodSet wood : BuildingBlocks.woods()) {
             for (Block made : BuildingBlocks.blocksOf(wood)) {
                 helper.setBlock(block, made);
-                boolean catches = BaseFireBlock.getState(helper.getLevel(), helper.absolutePos(block.east())).getValueOrElse(FireBlock.WEST, false);
-                int burnTime = Services.PLATFORM.getFuelTime(new ItemStack(made), inFurnace);
+                boolean catches = BaseFireBlock.getState(helper.getLevel(), helper.absolutePos(block.east())).getOptionalValue(FireBlock.WEST).orElse(false);
+                int burnTime = Services.PLATFORM.getFuelTime(new ItemStack(made), RecipeType.SMELTING);
                 if (catches != wood.flammable()) {
                     wrong.add(made + (catches ? " catches fire" : " does not catch fire"));
                 }
@@ -256,8 +248,8 @@ final class BuildingBlockTests {
     }
 
     /**
-     * Every lumber mill recipe is unlocked by its advancement and hands the recipe book a display with
-     * the lumber mill as its station, the way a stonecutter recipe does.
+     * Every lumber mill recipe is unlocked by its advancement and announces itself with the lumber mill,
+     * the way a stonecutter recipe's toast shows the stonecutter. 1.21.1 has no recipe book for either.
      */
     private static void lumberMillRecipesReachTheRecipeBook(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
@@ -268,16 +260,12 @@ final class BuildingBlockTests {
                 continue;
             }
             checked++;
-            Identifier id = holder.id().identifier();
-            if (server.getAdvancements().get(Identifier.fromNamespaceAndPath(id.getNamespace(), "recipes/building_blocks/" + id.getPath())) == null) {
+            ResourceLocation id = holder.id();
+            if (server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "recipes/building_blocks/" + id.getPath())) == null) {
                 wrong.add(id + " has no advancement to unlock it");
             }
-            List<RecipeDisplayEntry> entries = new ArrayList<>();
-            server.getRecipeManager().listDisplaysForRecipe(holder.id(), entries::add);
-            boolean atTheMill = recipe.display().stream().anyMatch(display -> display instanceof StonecutterRecipeDisplay cut
-                    && cut.craftingStation() instanceof SlotDisplay.ItemSlotDisplay station && station.item().value() == BuildingBlocksBlocks.LUMBER_MILL.get().asItem());
-            if (entries.isEmpty() || !atTheMill) {
-                wrong.add(id + " has no recipe book display at the lumber mill");
+            if (!recipe.getToastSymbol().is(BuildingBlocksBlocks.LUMBER_MILL.get().asItem())) {
+                wrong.add(id + " is announced with " + recipe.getToastSymbol() + " rather than the lumber mill");
             }
         }
         helper.assertTrue(checked > 100, "only " + checked + " lumber mill recipes were loaded");
@@ -301,7 +289,7 @@ final class BuildingBlockTests {
         ItemStack stack = new ItemStack(block);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockPos abs = helper.absolutePos(against);
-        Vec3 hit = Vec3.atCenterOf(abs).add(Vec3.atLowerCornerOf(face.getUnitVec3i()).scale(0.5));
+        Vec3 hit = Vec3.atCenterOf(abs).add(Vec3.atLowerCornerOf(face.getNormal()).scale(0.5));
         stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(hit, face, abs, false)));
     }
 }

@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:polished_lapis",
+  "ingredient": {
+    "item": "assortedbuildingblocks:polished_lapis"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:polished_lapis_stairs"
   }
 }

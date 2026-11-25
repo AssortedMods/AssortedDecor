@@ -3,9 +3,10 @@ package com.grim3212.assorted.colorizer.client.data;
 import com.google.common.base.Preconditions;
 import com.google.gson.JsonObject;
 import com.grim3212.assorted.colorizer.client.model.obj.ColorizerObjModel;
-import net.minecraft.resources.Identifier;
 import com.grim3212.assorted.lib.client.data.LibCustomLoaderBuilder;
-import net.neoforged.neoforge.client.model.generators.template.CustomLoaderBuilder;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.model.generators.ModelBuilder;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -13,33 +14,26 @@ import org.jetbrains.annotations.Nullable;
  * {@code model} key names the {@code .obj} file whose geometry the colorizer takes. Its textures go
  * in the ordinary model {@code textures} block.
  */
-public class ColorizerObjModelBuilder extends LibCustomLoaderBuilder {
+public class ColorizerObjModelBuilder<T extends ModelBuilder<T>> extends LibCustomLoaderBuilder<T> {
 
-    public static ColorizerObjModelBuilder begin() {
-        return new ColorizerObjModelBuilder();
+    public static <T extends ModelBuilder<T>> ColorizerObjModelBuilder<T> begin(T parent, ExistingFileHelper existingFileHelper) {
+        return new ColorizerObjModelBuilder<>(parent, existingFileHelper);
     }
 
-    private @Nullable Identifier model;
+    private @Nullable ResourceLocation model;
 
-    protected ColorizerObjModelBuilder() {
-        super(ColorizerObjModel.LOADER_NAME, false);
+    protected ColorizerObjModelBuilder(T parent, ExistingFileHelper existingFileHelper) {
+        super(ColorizerObjModel.LOADER_NAME, parent, existingFileHelper, false);
     }
 
     /**
      * The {@code .obj} resource this colorizer takes its geometry from. Note this is a plain resource
      * path ({@code models/block/slope.obj}), not a model id.
      */
-    public ColorizerObjModelBuilder objModel(Identifier model) {
+    public ColorizerObjModelBuilder<T> objModel(ResourceLocation model) {
         Preconditions.checkNotNull(model, "model must not be null");
         this.model = model;
         return this;
-    }
-
-    @Override
-    protected CustomLoaderBuilder copyInternal() {
-        ColorizerObjModelBuilder copy = new ColorizerObjModelBuilder();
-        copy.model = this.model;
-        return copy;
     }
 
     @Override

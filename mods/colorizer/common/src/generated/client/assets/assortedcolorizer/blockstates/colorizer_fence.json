@@ -2,15 +2,11 @@
   "multipart": [
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_fence_post"
       }
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_fence_side",
         "uvlock": true
       },
@@ -20,20 +16,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
-        "model": "assortedcolorizer:block/colorizer_fence_side",
-        "uvlock": true,
-        "y": 90
-      },
-      "when": {
-        "east": "true"
-      }
-    },
-    {
-      "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_fence_side",
         "uvlock": true,
         "y": 180
@@ -44,14 +26,22 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_fence_side",
         "uvlock": true,
         "y": 270
       },
       "when": {
         "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "assortedcolorizer:block/colorizer_fence_side",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "true"
       }
     }
   ]

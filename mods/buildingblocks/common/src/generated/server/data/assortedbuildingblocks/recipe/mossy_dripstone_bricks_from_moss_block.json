@@ -14,10 +14,15 @@
     }
   ],
   "ingredients": [
-    "assortedbuildingblocks:dripstone_bricks",
-    "minecraft:moss_block"
+    {
+      "item": "assortedbuildingblocks:dripstone_bricks"
+    },
+    {
+      "item": "minecraft:moss_block"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_dripstone_bricks"
   }
 }

@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:mossy_tuff_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:mossy_tuff_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_tuff_brick_stairs"
   }
 }

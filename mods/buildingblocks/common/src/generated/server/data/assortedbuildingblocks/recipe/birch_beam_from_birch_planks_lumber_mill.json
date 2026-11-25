@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:birch_planks",
+  "ingredient": {
+    "item": "minecraft:birch_planks"
+  },
   "result": {
     "count": 4,
     "id": "assortedbuildingblocks:birch_beam"

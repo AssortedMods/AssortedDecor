@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:warped_planks",
+  "ingredient": {
+    "item": "minecraft:warped_planks"
+  },
   "result": {
     "count": 4,
     "id": "assortedbuildingblocks:warped_beam"

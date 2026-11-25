@@ -29,7 +29,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedcolorizer:colorizer"
+        "recipe": "assortedcolorizer:colorizer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

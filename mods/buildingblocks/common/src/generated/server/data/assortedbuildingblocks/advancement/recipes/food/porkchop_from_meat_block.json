@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:porkchop_from_meat_block"
+        "recipe": "assortedbuildingblocks:porkchop_from_meat_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

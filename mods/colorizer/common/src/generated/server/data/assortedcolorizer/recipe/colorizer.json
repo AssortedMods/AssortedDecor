@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,11 +14,21 @@
     }
   ],
   "key": {
-    "B": "#c:dyes/blue",
-    "D": "#c:dyes",
-    "G": "#c:dyes/green",
-    "R": "#c:dyes/red",
-    "X": "#c:stones"
+    "B": {
+      "tag": "c:dyes/blue"
+    },
+    "D": {
+      "tag": "c:dyes"
+    },
+    "G": {
+      "tag": "c:dyes/green"
+    },
+    "R": {
+      "tag": "c:dyes/red"
+    },
+    "X": {
+      "tag": "c:stones"
+    }
   },
   "pattern": [
     "XRX",

@@ -13,11 +13,12 @@ import com.grim3212.assorted.decorations.Constants;
 import com.grim3212.assorted.decorations.common.helpers.DecorationsCreativeItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.core.Holder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -63,7 +64,7 @@ final class AssetTests {
         List<String> missing = new ArrayList<>();
 
         for (Map.Entry<ResourceKey<Block>, Block> entry : BuiltInRegistries.BLOCK.entrySet()) {
-            Identifier id = entry.getKey().identifier();
+            ResourceLocation id = entry.getKey().location();
             if (!Constants.MOD_ID.equals(id.getNamespace())) {
                 continue;
             }
@@ -76,11 +77,11 @@ final class AssetTests {
         }
 
         for (Map.Entry<ResourceKey<Item>, Item> entry : BuiltInRegistries.ITEM.entrySet()) {
-            Identifier id = entry.getKey().identifier();
+            ResourceLocation id = entry.getKey().location();
             if (!Constants.MOD_ID.equals(id.getNamespace())) {
                 continue;
             }
-            if (!resourceExists("/assets/" + id.getNamespace() + "/items/" + id.getPath() + ".json")) {
+            if (!resourceExists("/assets/" + id.getNamespace() + "/models/item/" + id.getPath() + ".json")) {
                 missing.add("item model for " + id);
             }
             if (!lang.has(entry.getValue().getDescriptionId())) {
@@ -103,8 +104,8 @@ final class AssetTests {
         List<String> failed = new ArrayList<>();
 
         recipes.listMatchingResources(server.getResourceManager()).forEach((file, resource) -> {
-            Identifier id = recipes.fileToId(file);
-            if (!id.getNamespace().equals(Constants.MOD_ID) || server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, id)).isPresent()) {
+            ResourceLocation id = recipes.fileToId(file);
+            if (!id.getNamespace().equals(Constants.MOD_ID) || server.getRecipeManager().byKey(id).isPresent()) {
                 return;
             }
 
@@ -129,8 +130,8 @@ final class AssetTests {
      */
     private static void everyItemTagHasAName(GameTestHelper helper) {
         Language language = Language.getInstance();
-        List<String> missing = helper.getLevel().registryAccess().lookupOrThrow(Registries.ITEM).getTags()
-                .map(tag -> tag.key().location())
+        List<String> missing = BuiltInRegistries.ITEM.getTagNames()
+                .map(TagKey::location)
                 .filter(id -> !"minecraft".equals(id.getNamespace()))
                 .map(id -> "tag.item." + id.getNamespace() + "." + id.getPath().replace('/', '.'))
                 .filter(key -> !language.has(key))
@@ -155,7 +156,7 @@ final class AssetTests {
         List<String> clashes = new ArrayList<>();
         int checked = 0;
         for (RecipeHolder<CraftingRecipe> ours : crafting) {
-            if (!Constants.MOD_ID.equals(ours.id().identifier().getNamespace())) {
+            if (!Constants.MOD_ID.equals(ours.id().getNamespace())) {
                 continue;
             }
             Optional<CraftingInput> grid = grid(ours.value());
@@ -165,7 +166,7 @@ final class AssetTests {
             checked++;
             for (RecipeHolder<CraftingRecipe> other : crafting) {
                 if (other != ours && other.value().matches(grid.get(), helper.getLevel())) {
-                    clashes.add(ours.id().identifier() + " is also " + other.id().identifier());
+                    clashes.add(ours.id() + " is also " + other.id());
                 }
             }
         }
@@ -178,15 +179,18 @@ final class AssetTests {
     private static Optional<CraftingInput> grid(CraftingRecipe recipe) {
         List<ItemStack> items = new ArrayList<>();
         if (recipe instanceof ShapedRecipe shaped) {
-            for (Optional<Ingredient> ingredient : shaped.getIngredients()) {
-                items.add(ingredient.map(AssetTests::first).orElse(ItemStack.EMPTY));
+            for (Ingredient ingredient : shaped.getIngredients()) {
+                items.add(first(ingredient));
             }
             return Optional.of(CraftingInput.of(shaped.getWidth(), shaped.getHeight(), items));
         }
-        if (recipe.placementInfo().isImpossibleToPlace()) {
+        // 1.21.1 has no placement info; a special recipe lists no ingredients, and one whose
+        // ingredient matches nothing cannot be laid out either.
+        List<Ingredient> ingredients = recipe.getIngredients();
+        if (recipe.isSpecial() || ingredients.stream().anyMatch(ingredient -> ingredient.getItems().length == 0)) {
             return Optional.empty();
         }
-        recipe.placementInfo().ingredients().forEach(ingredient -> items.add(first(ingredient)));
+        ingredients.forEach(ingredient -> items.add(first(ingredient)));
         if (items.isEmpty() || items.size() > 9) {
             return Optional.empty();
         }
@@ -199,7 +203,8 @@ final class AssetTests {
     }
 
     private static ItemStack first(Ingredient ingredient) {
-        return ingredient.items().findFirst().map(Holder::value).map(ItemStack::new).orElse(ItemStack.EMPTY);
+        ItemStack[] stacks = ingredient.getItems();
+        return stacks.length == 0 ? ItemStack.EMPTY : stacks[0].copy();
     }
 
     @SuppressWarnings("unchecked")

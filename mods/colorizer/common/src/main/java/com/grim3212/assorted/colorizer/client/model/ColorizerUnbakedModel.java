@@ -9,18 +9,24 @@ import com.grim3212.assorted.colorizer.Constants;
 import com.grim3212.assorted.lib.client.model.loaders.IModelSpecification;
 import com.grim3212.assorted.lib.client.model.loaders.IModelSpecificationLoader;
 import com.grim3212.assorted.lib.client.model.loaders.context.IModelBakingContext;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ResolvableModel;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 public class ColorizerUnbakedModel implements IModelSpecification<ColorizerUnbakedModel> {
 
-    public static final Identifier LOADER_NAME = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "colorizer");
+    public static final ResourceLocation LOADER_NAME = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "colorizer");
 
     private final Colorizer unbakedColorizer;
 
@@ -28,27 +34,30 @@ public class ColorizerUnbakedModel implements IModelSpecification<ColorizerUnbak
         this.unbakedColorizer = unbakedColorizer;
     }
 
+    /**
+     * The item form is drawn from the stack's stored block, so the json's own overrides are not used.
+     */
     @Override
-    public BlockStateModel bake(IModelBakingContext context, ModelBaker baker, ModelState modelState, Identifier modelLocation) {
-        return new ColorizerBakedModel(context, this.unbakedColorizer, baker, modelState, modelLocation);
+    public BakedModel bake(IModelBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides) {
+        UnbakedModel parent = baker.getModel(this.unbakedColorizer.parent());
+        parent.resolveParents(baker::getModel);
+        return new ColorizerBakedModel(context, this.unbakedColorizer, parent, baker, spriteGetter, modelState, this.unbakedColorizer.parent());
     }
 
     /**
-     * Marks the shape template, which {@link ColorizerBakedModel} fetches with {@code getModel}.
-     * Nothing else references it, so without this every colorizer bakes to the missing model.
+     * The shape template, which nothing else references: without its parents resolved every
+     * colorizer bakes to the missing model.
      */
     @Override
-    public void resolveDependencies(ResolvableModel.Resolver resolver) {
-        resolver.markDependency(this.unbakedColorizer.parent());
+    public Collection<ResourceLocation> getDependencies() {
+        return List.of(this.unbakedColorizer.parent());
     }
 
     /**
      * The {@code "colorizer"} object of a colorizer model json: the parent to take the shape from
-     * and the texture slots it still needs. Only these two fields are read, because a json model
-     * cannot be deserialized from outside its package; the parent resolves through the {@link
-     * ModelBaker}.
+     * and the texture slots it still needs.
      */
-    public record Colorizer(Identifier parent, ImmutableMap<String, String> textures) {
+    public record Colorizer(ResourceLocation parent, ImmutableMap<String, String> textures) {
     }
 
     public static final class Loader implements IModelSpecificationLoader<ColorizerUnbakedModel> {
@@ -60,7 +69,7 @@ public class ColorizerUnbakedModel implements IModelSpecification<ColorizerUnbak
                 throw new JsonParseException("Colorizer Loader requires a 'colorizer' key holding the model to colorize.");
 
             JsonObject colorizer = GsonHelper.getAsJsonObject(jsonObject, "colorizer");
-            Identifier parent = Identifier.parse(GsonHelper.getAsString(colorizer, "parent"));
+            ResourceLocation parent = ResourceLocation.parse(GsonHelper.getAsString(colorizer, "parent"));
 
             ImmutableMap.Builder<String, String> textures = ImmutableMap.builder();
             if (colorizer.has("textures")) {

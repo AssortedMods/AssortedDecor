@@ -14,6 +14,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "fabric:tags_populated",
@@ -35,8 +36,12 @@
     }
   ],
   "key": {
-    "N": "#c:nuggets/steel",
-    "X": "#c:ingots/steel"
+    "N": {
+      "tag": "c:nuggets/steel"
+    },
+    "X": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     " N ",

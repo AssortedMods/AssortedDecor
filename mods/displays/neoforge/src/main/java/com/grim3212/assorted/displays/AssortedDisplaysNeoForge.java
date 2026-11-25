@@ -20,6 +20,8 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.data.DataGenerator;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -31,45 +33,35 @@ public class AssortedDisplaysNeoForge {
      * into the {@code @Mod} constructor instead.
      */
     public AssortedDisplaysNeoForge(IEventBus modBus, ModContainer modContainer) {
-        modBus.addListener(this::gatherServerData);
-        modBus.addListener(this::gatherClientData);
+        modBus.addListener(this::gatherData);
         modBus.addListener(this::registerCapabilities);
 
         DisplaysCommonMod.init();
     }
 
-    /**
-     * Server datagen. The server and client halves are separate events; if the wrong one runs, the
-     * build still succeeds, with "All providers took: 0 ms".
-     */
-    private void gatherServerData(final GatherDataEvent.Server event) {
-        PackOutput packOutput = event.getGenerator().getPackOutput();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getWorldLookupProvider();
+    /** One event for both halves; the data run's --server and --client flags pick which providers run. */
+    private void gatherData(final GatherDataEvent event) {
+        DataGenerator generator = event.getGenerator();
+        PackOutput packOutput = generator.getPackOutput();
+        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+        ExistingFileHelper fileHelper = event.getExistingFileHelper();
 
         ForgeRegistryEntries.of(Constants.MOD_ID).recipes(DisplaysRecipes::new).blockLoot(DisplaysBlockLoot::new).addTo(event);
-        event.addProvider(new DisplaysDataMapProvider(packOutput, lookupProvider));
-        event.addProvider(new ForgeBlockTagProvider(packOutput, lookupProvider, Constants.MOD_ID, new DisplaysBlockTagProvider(packOutput, lookupProvider)));
+        generator.addProvider(event.includeServer(), new DisplaysDataMapProvider(packOutput, lookupProvider));
+        generator.addProvider(event.includeServer(), new ForgeBlockTagProvider(packOutput, lookupProvider, Constants.MOD_ID, fileHelper, new DisplaysBlockTagProvider(packOutput, lookupProvider)));
+
+        generator.addProvider(event.includeClient(), new DisplaysBlockstateProvider(packOutput, fileHelper));
+        generator.addProvider(event.includeClient(), new DisplaysItemModelProvider(packOutput, fileHelper));
+        generator.addProvider(event.includeClient(), new DisplaysLanguageProvider(packOutput));
+        generator.addProvider(event.includeClient(), new DisplaysManualProvider(packOutput));
     }
 
     /**
-     * Client datagen: block states and models, item models and the lang file. The two model
-     * providers split the mod between them so they never write the same file.
-     */
-    private void gatherClientData(final GatherDataEvent.Client event) {
-        PackOutput packOutput = event.getGenerator().getPackOutput();
-
-        event.addProvider(new DisplaysBlockstateProvider(packOutput));
-        event.addProvider(new DisplaysItemModelProvider(packOutput));
-        event.addProvider(new DisplaysLanguageProvider(packOutput));
-        event.addProvider(new DisplaysManualProvider(packOutput));
-    }
-
-    /**
-     * Exposes the cage's inventory as {@code Capabilities.Item.BLOCK} through the library's unsided
+     * Exposes the cage's inventory as {@code Capabilities.ItemHandler.BLOCK} through the library's unsided
      * handler, the NeoForge side of Fabric's {@code ItemStorage.SIDED}.
      */
     private void registerCapabilities(final RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.Item.BLOCK, DisplaysBlockEntityTypes.CAGE.get(), (blockEntity, side) -> {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, DisplaysBlockEntityTypes.CAGE.get(), (blockEntity, side) -> {
             if (blockEntity.isRemoved()) {
                 return null;
             }

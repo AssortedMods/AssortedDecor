@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:fluted_red_sandstone_from_red_sandstone_stonecutting"
+        "recipe": "assortedbuildingblocks:fluted_red_sandstone_from_red_sandstone_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

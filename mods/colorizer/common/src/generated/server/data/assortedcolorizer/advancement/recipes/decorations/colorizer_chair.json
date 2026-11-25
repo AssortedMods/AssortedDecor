@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedcolorizer:colorizer_chair"
+        "recipe": "assortedcolorizer:colorizer_chair"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

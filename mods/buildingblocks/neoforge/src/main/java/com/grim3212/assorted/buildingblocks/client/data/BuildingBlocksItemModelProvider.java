@@ -2,23 +2,15 @@ package com.grim3212.assorted.buildingblocks.client.data;
 
 import com.grim3212.assorted.buildingblocks.Constants;
 import com.grim3212.assorted.buildingblocks.common.items.BuildingBlocksItems;
-import net.minecraft.client.data.models.BlockModelGenerators;
-import net.minecraft.client.data.models.ItemModelGenerators;
-import net.minecraft.client.data.models.ModelProvider;
-import net.minecraft.client.data.models.model.ModelTemplates;
-import net.minecraft.core.Holder;
 import net.minecraft.data.PackOutput;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
-
-import java.util.stream.Stream;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 /** Item models for everything but block items, which {@link BuildingBlocksBlockstateProvider} models. */
-public class BuildingBlocksItemModelProvider extends ModelProvider {
+public class BuildingBlocksItemModelProvider extends ItemModelProvider {
 
-    public BuildingBlocksItemModelProvider(PackOutput output) {
-        super(output, Constants.MOD_ID);
+    public BuildingBlocksItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+        super(output, Constants.MOD_ID, existingFileHelper);
     }
 
     @Override
@@ -27,17 +19,7 @@ public class BuildingBlocksItemModelProvider extends ModelProvider {
     }
 
     @Override
-    protected Stream<? extends Holder<Block>> getKnownBlocks() {
-        return Stream.empty();
-    }
-
-    @Override
-    protected Stream<? extends Holder<Item>> getKnownItems() {
-        return super.getKnownItems().filter(holder -> !(holder.value() instanceof BlockItem));
-    }
-
-    @Override
-    protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        itemModels.generateFlatItem(BuildingBlocksItems.CHAIN_LINK.get(), ModelTemplates.FLAT_ITEM);
+    protected void registerModels() {
+        this.basicItem(BuildingBlocksItems.CHAIN_LINK.get());
     }
 }

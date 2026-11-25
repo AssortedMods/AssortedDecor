@@ -15,6 +15,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.data.DataGenerator;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -26,34 +28,24 @@ public class AssortedDecorationsNeoForge {
      * into the {@code @Mod} constructor instead.
      */
     public AssortedDecorationsNeoForge(IEventBus modBus, ModContainer modContainer) {
-        modBus.addListener(this::gatherServerData);
-        modBus.addListener(this::gatherClientData);
+        modBus.addListener(this::gatherData);
 
         DecorationsCommonMod.init();
     }
 
-    /**
-     * Server datagen. The server and client halves are separate events; if the wrong one runs, the
-     * build still succeeds, with "All providers took: 0 ms".
-     */
-    private void gatherServerData(final GatherDataEvent.Server event) {
-        PackOutput packOutput = event.getGenerator().getPackOutput();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getWorldLookupProvider();
+    /** One event for both halves; the data run's --server and --client flags pick which providers run. */
+    private void gatherData(final GatherDataEvent event) {
+        DataGenerator generator = event.getGenerator();
+        PackOutput packOutput = generator.getPackOutput();
+        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+        ExistingFileHelper fileHelper = event.getExistingFileHelper();
 
         ForgeRegistryEntries.of(Constants.MOD_ID).recipes(DecorationsRecipes::new).blockLoot(DecorationsBlockLoot::new).addTo(event);
-        event.addProvider(new ForgeBlockTagProvider(packOutput, lookupProvider, Constants.MOD_ID, new DecorationsBlockTagProvider(packOutput, lookupProvider)));
-    }
+        generator.addProvider(event.includeServer(), new ForgeBlockTagProvider(packOutput, lookupProvider, Constants.MOD_ID, fileHelper, new DecorationsBlockTagProvider(packOutput, lookupProvider)));
 
-    /**
-     * Client datagen: block states and models, item models and the lang file. The two model
-     * providers split the mod between them so they never write the same file.
-     */
-    private void gatherClientData(final GatherDataEvent.Client event) {
-        PackOutput packOutput = event.getGenerator().getPackOutput();
-
-        event.addProvider(new DecorationsBlockstateProvider(packOutput));
-        event.addProvider(new DecorationsItemModelProvider(packOutput));
-        event.addProvider(new DecorationsLanguageProvider(packOutput));
-        event.addProvider(new DecorationsManualProvider(packOutput));
+        generator.addProvider(event.includeClient(), new DecorationsBlockstateProvider(packOutput, fileHelper));
+        generator.addProvider(event.includeClient(), new DecorationsItemModelProvider(packOutput, fileHelper));
+        generator.addProvider(event.includeClient(), new DecorationsLanguageProvider(packOutput));
+        generator.addProvider(event.includeClient(), new DecorationsManualProvider(packOutput));
     }
 }

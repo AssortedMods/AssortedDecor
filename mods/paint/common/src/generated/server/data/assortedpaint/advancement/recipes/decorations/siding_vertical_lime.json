@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedpaint:siding_vertical_lime"
+        "recipe": "assortedpaint:siding_vertical_lime"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -4,9 +4,10 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonObject;
 import com.grim3212.assorted.colorizer.client.model.ColorizerUnbakedModel;
-import net.minecraft.resources.Identifier;
 import com.grim3212.assorted.lib.client.data.LibCustomLoaderBuilder;
-import net.neoforged.neoforge.client.model.generators.template.CustomLoaderBuilder;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.model.generators.ModelBuilder;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -15,25 +16,26 @@ import java.util.Map;
  * Writes the {@code assortedcolorizer:colorizer} loader block into a colorizer model json: a
  * {@code parent} plus a {@code textures} map inside {@code colorizer}, read by
  * {@link ColorizerUnbakedModel.Loader}. The loader replaces the geometry, so it takes no inline
- * elements. The OBJ loader is {@link ColorizerObjModelBuilder}.
+ * elements. The OBJ loader is {@link ColorizerObjModelBuilder}. Used as
+ * {@code builder.customLoader(ColorizerModelBuilder::begin)}.
  */
-public class ColorizerModelBuilder extends LibCustomLoaderBuilder {
+public class ColorizerModelBuilder<T extends ModelBuilder<T>> extends LibCustomLoaderBuilder<T> {
 
-    public static ColorizerModelBuilder begin() {
-        return new ColorizerModelBuilder();
+    public static <T extends ModelBuilder<T>> ColorizerModelBuilder<T> begin(T parent, ExistingFileHelper existingFileHelper) {
+        return new ColorizerModelBuilder<>(parent, existingFileHelper);
     }
 
-    private @Nullable Identifier colorizer;
-    private final Map<String, Identifier> textures = Maps.newLinkedHashMap();
+    private @Nullable ResourceLocation colorizer;
+    private final Map<String, ResourceLocation> textures = Maps.newLinkedHashMap();
 
-    protected ColorizerModelBuilder() {
-        super(ColorizerUnbakedModel.LOADER_NAME, false);
+    protected ColorizerModelBuilder(T parent, ExistingFileHelper existingFileHelper) {
+        super(ColorizerUnbakedModel.LOADER_NAME, parent, existingFileHelper, false);
     }
 
     /**
      * The model whose shape and remaining texture slots the colorizer inherits.
      */
-    public ColorizerModelBuilder colorizer(Identifier colorizer) {
+    public ColorizerModelBuilder<T> colorizer(ResourceLocation colorizer) {
         Preconditions.checkNotNull(colorizer, "colorizer must not be null");
         this.colorizer = colorizer;
         return this;
@@ -41,21 +43,13 @@ public class ColorizerModelBuilder extends LibCustomLoaderBuilder {
 
     /**
      * A texture slot filled in on the inherited model. The slot name carries no leading {@code #}:
-     * that marks a reference to another slot, and {@code TextureSlots#getMaterial} strips it before
-     * looking a slot up, so {@code "#stored"} would declare a slot nothing could ever find.
+     * that marks a reference to another slot, so {@code "#stored"} would declare a slot nothing could
+     * ever find.
      */
-    public ColorizerModelBuilder addTexture(String name, Identifier texture) {
+    public ColorizerModelBuilder<T> addTexture(String name, ResourceLocation texture) {
         Preconditions.checkNotNull(texture, "texture must not be null");
         this.textures.put(name, texture);
         return this;
-    }
-
-    @Override
-    protected CustomLoaderBuilder copyInternal() {
-        ColorizerModelBuilder copy = new ColorizerModelBuilder();
-        copy.colorizer = this.colorizer;
-        copy.textures.putAll(this.textures);
-        return copy;
     }
 
     @Override

@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:bamboo_planks",
+  "ingredient": {
+    "item": "minecraft:bamboo_planks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:bamboo_parquet"
   }
 }

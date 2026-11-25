@@ -7,147 +7,121 @@ import com.grim3212.assorted.hangeables.common.items.FrameItem.FrameMaterial;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 
-/**
- * Draws a frame through {@link SubmitNodeCollector#submitCustomGeometry}, as loose geometry has no
- * typed submit call. The submit runs later without the entity, so everything is read into a
- * {@link FrameRenderState} first.
- */
-public class FrameRenderer extends EntityRenderer<FrameEntity, FrameRenderer.FrameRenderState> {
+/** Draws a frame's planks as loose quads, each a beam along the frame's edge or across it. */
+public class FrameRenderer extends EntityRenderer<FrameEntity> {
 
-    private static final Identifier framesTexture = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/frames.png");
+    private static final ResourceLocation framesTexture = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/frames.png");
 
     public FrameRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    public FrameRenderState createRenderState() {
-        return new FrameRenderState();
-    }
-
-    @Override
-    public void extractRenderState(FrameEntity entity, FrameRenderState state, float partialTicks) {
-        super.extractRenderState(entity, state, partialTicks);
-
-        state.frame = entity.getCurrentFrame();
-        state.direction = entity.getDirection();
-        state.wood = entity.getFrameMaterial() == FrameMaterial.WOOD;
-
-        int[] color = entity.getFrameColor();
-        state.color = ARGB.color(color[0], color[1], color[2]);
-        // The frame is lit from the block it hangs on rather than from its own light probe, which is
-        // what LevelRenderer#getLightColor used to answer.
-        state.frameLightCoords = LightCoordsUtil.getLightCoords(entity.level(), entity.getPos());
-    }
-
-    @Override
-    public void submit(FrameRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+    public void render(FrameEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
 
-        poseStack.rotate(Axis.YP.rotationDegrees(180 - state.direction.get2DDataValue() * 90));
-        submitBeams(state, poseStack, submitNodeCollector);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180 - entity.getDirection().get2DDataValue() * 90));
+        renderBeams(entity, poseStack, buffer);
 
         poseStack.popPose();
 
-        super.submit(state, poseStack, submitNodeCollector, camera);
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
-    private void submitBeams(FrameRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
-        FrameType frame = state.frame;
+    @Override
+    public ResourceLocation getTextureLocation(FrameEntity entity) {
+        return framesTexture;
+    }
+
+    private void renderBeams(FrameEntity entity, PoseStack poseStack, MultiBufferSource bufferSource) {
+        FrameType frame = entity.getCurrentFrame();
+        boolean wood = entity.getFrameMaterial() == FrameMaterial.WOOD;
+        int[] frameColor = entity.getFrameColor();
+        int color = FastColor.ARGB32.color(frameColor[0], frameColor[1], frameColor[2]);
+        // The frame is lit from the block it hangs on rather than from its own light probe.
+        int light = LevelRenderer.getLightColor(entity.level(), entity.getPos());
 
         poseStack.pushPose();
         poseStack.scale(frame.sizeX / 256.0F + 0.001F, frame.sizeY / 256.0F + 0.001F, 0.0625F);
 
-        submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(framesTexture), (pose, buffer) -> {
-            float xPos = -8.0F;
-            float yPos = -8.0F;
+        PoseStack.Pose pose = poseStack.last();
+        VertexConsumer buffer = bufferSource.getBuffer(RenderType.entitySolid(framesTexture));
 
-            int[] planks = frame.planks;
-            FrameRender[] renderFrames = FrameRender.values();
-            int color = state.color;
-            int light = state.frameLightCoords;
+        float xPos = -8.0F;
+        float yPos = -8.0F;
 
-            for (int i = 0; i < planks.length; i++) {
-                FrameRender plank = renderFrames[planks[i]];
-                float zFront = plank.zFront;
-                float zBack = plank.zBack;
+        int[] planks = frame.planks;
+        FrameRender[] renderFrames = FrameRender.values();
 
-                int mod = state.wood ? 0 : 1;
+        for (int i = 0; i < planks.length; i++) {
+            FrameRender plank = renderFrames[planks[i]];
+            float zFront = plank.zFront;
+            float zBack = plank.zBack;
 
-                float u1 = 0.5F * mod;
-                float u2 = 0.5F * (mod + plank.texSize);
-                float u3 = 0.5F * (mod + 0.5F);
+            int mod = wood ? 0 : 1;
 
-                if (!frame.isCollidable) {
-                    u3 = 0.5F * (mod + 1.0F);
-                }
+            float u1 = 0.5F * mod;
+            float u2 = 0.5F * (mod + plank.texSize);
+            float u3 = 0.5F * (mod + 0.5F);
 
-                float sizeX = frame.sizeX / 16.0F;
-                float sizeY = frame.sizeY / 16.0F;
-                float f1 = (float) Math.sqrt(Math.pow((plank.x2 - plank.x1) * sizeX, 2.0D) + Math.pow((plank.y2 - plank.y1) * sizeY, 2.0D));
-                float f2 = (float) Math.sqrt(Math.pow((plank.x4 - plank.x3) * sizeX, 2.0D) + Math.pow((plank.y4 - plank.y3) * sizeY, 2.0D));
-                float f3 = (f2 - f1) / (f2 * 2.0F);
-                float v1 = f2 / 32.0F;
-                float v2 = f3 * v1;
-                float v3 = (1.0F - f3) * v1;
-
-                vertex(pose, buffer, xPos + plank.x1, yPos + plank.y1, zFront, color, u1, v2, light, 0.0F, 0.0F, -1.0F);
-                vertex(pose, buffer, xPos + plank.x2, yPos + plank.y2, zFront, color, u1, v3, light, 0.0F, 0.0F, -1.0F);
-                vertex(pose, buffer, xPos + plank.x3, yPos + plank.y3, zFront, color, u2, v1, light, 0.0F, 0.0F, -1.0F);
-                vertex(pose, buffer, xPos + plank.x4, yPos + plank.y4, zFront, color, u2, 0F, light, 0.0F, 0.0F, -1.0F);
-
-                vertex(pose, buffer, xPos + plank.x4, yPos + plank.y4, zBack, color, u2, 0F, light, 0.0F, 0.0F, 1.0F);
-                vertex(pose, buffer, xPos + plank.x3, yPos + plank.y3, zBack, color, u2, v1, light, 0.0F, 0.0F, 1.0F);
-                vertex(pose, buffer, xPos + plank.x2, yPos + plank.y2, zBack, color, u1, v3, light, 0.0F, 0.0F, 1.0F);
-                vertex(pose, buffer, xPos + plank.x1, yPos + plank.y1, zBack, color, u1, v2, light, 0.0F, 0.0F, 1.0F);
-
-                vertex(pose, buffer, xPos + plank.x2, yPos + plank.y2, zFront, color, u3, 0F, light, 0.0F, -1.0F, 0.0F);
-                vertex(pose, buffer, xPos + plank.x1, yPos + plank.y1, zFront, color, u3, v1, light, 0.0F, -1.0F, 0.0F);
-                vertex(pose, buffer, xPos + plank.x1, yPos + plank.y1, zBack, color, u1, v1, light, 0.0F, -1.0F, 0.0F);
-                vertex(pose, buffer, xPos + plank.x2, yPos + plank.y2, zBack, color, u1, 0F, light, 0.0F, -1.0F, 0.0F);
-
-                vertex(pose, buffer, xPos + plank.x3, yPos + plank.y3, zFront, color, u3, v1 / 3.0F, light, 0.0F, -1.0F, 0.0F);
-                vertex(pose, buffer, xPos + plank.x2, yPos + plank.y2, zFront, color, u3, 0F, light, 0.0F, -1.0F, 0.0F);
-                vertex(pose, buffer, xPos + plank.x2, yPos + plank.y2, zBack, color, u1, 0F, light, 0.0F, -1.0F, 0.0F);
-                vertex(pose, buffer, xPos + plank.x3, yPos + plank.y3, zBack, color, u1, v1 / 3.0F, light, 0.0F, -1.0F, 0.0F);
-
-                vertex(pose, buffer, xPos + plank.x4, yPos + plank.y4, zFront, color, u3, 0F, light, 0.0F, -1.0F, 0.0F);
-                vertex(pose, buffer, xPos + plank.x3, yPos + plank.y3, zFront, color, u3, v1, light, 0.0F, -1.0F, 0.0F);
-                vertex(pose, buffer, xPos + plank.x3, yPos + plank.y3, zBack, color, u1, v1, light, 0.0F, -1.0F, 0.0F);
-                vertex(pose, buffer, xPos + plank.x4, yPos + plank.y4, zBack, color, u1, 0F, light, 0.0F, -1.0F, 0.0F);
-
-                vertex(pose, buffer, xPos + plank.x1, yPos + plank.y1, zFront, color, u3, v1 / 3.0F, light, 0.0F, -1.0F, 0.0F);
-                vertex(pose, buffer, xPos + plank.x4, yPos + plank.y4, zFront, color, u3, 0F, light, 0.0F, -1.0F, 0.0F);
-                vertex(pose, buffer, xPos + plank.x4, yPos + plank.y4, zBack, color, u1, 0F, light, 0.0F, -1.0F, 0.0F);
-                vertex(pose, buffer, xPos + plank.x1, yPos + plank.y1, zBack, color, u1, v1 / 3.0F, light, 0.0F, -1.0F, 0.0F);
+            if (!frame.isCollidable) {
+                u3 = 0.5F * (mod + 1.0F);
             }
-        });
+
+            float sizeX = frame.sizeX / 16.0F;
+            float sizeY = frame.sizeY / 16.0F;
+            float f1 = (float) Math.sqrt(Math.pow((plank.x2 - plank.x1) * sizeX, 2.0D) + Math.pow((plank.y2 - plank.y1) * sizeY, 2.0D));
+            float f2 = (float) Math.sqrt(Math.pow((plank.x4 - plank.x3) * sizeX, 2.0D) + Math.pow((plank.y4 - plank.y3) * sizeY, 2.0D));
+            float f3 = (f2 - f1) / (f2 * 2.0F);
+            float v1 = f2 / 32.0F;
+            float v2 = f3 * v1;
+            float v3 = (1.0F - f3) * v1;
+
+            vertex(pose, buffer, xPos + plank.x1, yPos + plank.y1, zFront, color, u1, v2, light, 0.0F, 0.0F, -1.0F);
+            vertex(pose, buffer, xPos + plank.x2, yPos + plank.y2, zFront, color, u1, v3, light, 0.0F, 0.0F, -1.0F);
+            vertex(pose, buffer, xPos + plank.x3, yPos + plank.y3, zFront, color, u2, v1, light, 0.0F, 0.0F, -1.0F);
+            vertex(pose, buffer, xPos + plank.x4, yPos + plank.y4, zFront, color, u2, 0F, light, 0.0F, 0.0F, -1.0F);
+
+            vertex(pose, buffer, xPos + plank.x4, yPos + plank.y4, zBack, color, u2, 0F, light, 0.0F, 0.0F, 1.0F);
+            vertex(pose, buffer, xPos + plank.x3, yPos + plank.y3, zBack, color, u2, v1, light, 0.0F, 0.0F, 1.0F);
+            vertex(pose, buffer, xPos + plank.x2, yPos + plank.y2, zBack, color, u1, v3, light, 0.0F, 0.0F, 1.0F);
+            vertex(pose, buffer, xPos + plank.x1, yPos + plank.y1, zBack, color, u1, v2, light, 0.0F, 0.0F, 1.0F);
+
+            vertex(pose, buffer, xPos + plank.x2, yPos + plank.y2, zFront, color, u3, 0F, light, 0.0F, -1.0F, 0.0F);
+            vertex(pose, buffer, xPos + plank.x1, yPos + plank.y1, zFront, color, u3, v1, light, 0.0F, -1.0F, 0.0F);
+            vertex(pose, buffer, xPos + plank.x1, yPos + plank.y1, zBack, color, u1, v1, light, 0.0F, -1.0F, 0.0F);
+            vertex(pose, buffer, xPos + plank.x2, yPos + plank.y2, zBack, color, u1, 0F, light, 0.0F, -1.0F, 0.0F);
+
+            vertex(pose, buffer, xPos + plank.x3, yPos + plank.y3, zFront, color, u3, v1 / 3.0F, light, 0.0F, -1.0F, 0.0F);
+            vertex(pose, buffer, xPos + plank.x2, yPos + plank.y2, zFront, color, u3, 0F, light, 0.0F, -1.0F, 0.0F);
+            vertex(pose, buffer, xPos + plank.x2, yPos + plank.y2, zBack, color, u1, 0F, light, 0.0F, -1.0F, 0.0F);
+            vertex(pose, buffer, xPos + plank.x3, yPos + plank.y3, zBack, color, u1, v1 / 3.0F, light, 0.0F, -1.0F, 0.0F);
+
+            vertex(pose, buffer, xPos + plank.x4, yPos + plank.y4, zFront, color, u3, 0F, light, 0.0F, -1.0F, 0.0F);
+            vertex(pose, buffer, xPos + plank.x3, yPos + plank.y3, zFront, color, u3, v1, light, 0.0F, -1.0F, 0.0F);
+            vertex(pose, buffer, xPos + plank.x3, yPos + plank.y3, zBack, color, u1, v1, light, 0.0F, -1.0F, 0.0F);
+            vertex(pose, buffer, xPos + plank.x4, yPos + plank.y4, zBack, color, u1, 0F, light, 0.0F, -1.0F, 0.0F);
+
+            vertex(pose, buffer, xPos + plank.x1, yPos + plank.y1, zFront, color, u3, v1 / 3.0F, light, 0.0F, -1.0F, 0.0F);
+            vertex(pose, buffer, xPos + plank.x4, yPos + plank.y4, zFront, color, u3, 0F, light, 0.0F, -1.0F, 0.0F);
+            vertex(pose, buffer, xPos + plank.x4, yPos + plank.y4, zBack, color, u1, 0F, light, 0.0F, -1.0F, 0.0F);
+            vertex(pose, buffer, xPos + plank.x1, yPos + plank.y1, zBack, color, u1, v1 / 3.0F, light, 0.0F, -1.0F, 0.0F);
+        }
 
         poseStack.popPose();
     }
 
     private static void vertex(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z, int color, float u, float v, int lightCoords, float nx, float ny, float nz) {
         buffer.addVertex(pose, x, y, z).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(lightCoords).setNormal(pose, nx, ny, nz);
-    }
-
-    public static class FrameRenderState extends EntityRenderState {
-        public FrameType frame = FrameType.VALUES[0];
-        public Direction direction = Direction.NORTH;
-        public boolean wood = true;
-        public int color = -1;
-        public int frameLightCoords;
     }
 
     private static enum FrameRender {

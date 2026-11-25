@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:fluted_diorite_from_polished_diorite_stonecutting"
+        "recipe": "assortedbuildingblocks:fluted_diorite_from_polished_diorite_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

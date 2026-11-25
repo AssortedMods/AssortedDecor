@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,9 +14,15 @@
     }
   ],
   "key": {
-    "#": "#minecraft:planks",
-    "G": "#c:ingots/gold",
-    "R": "#c:dusts/redstone"
+    "#": {
+      "tag": "minecraft:planks"
+    },
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
   },
   "pattern": [
     "#G#",
@@ -23,6 +30,7 @@
     "#G#"
   ],
   "result": {
+    "count": 1,
     "id": "assortedhangeables:wall_clock"
   }
 }

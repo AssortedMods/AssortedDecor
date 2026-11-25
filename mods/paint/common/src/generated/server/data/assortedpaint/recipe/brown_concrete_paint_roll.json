@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,10 +14,15 @@
     }
   ],
   "ingredients": [
-    "assortedpaint:paint_roller_brown",
-    "#c:concretes"
+    {
+      "item": "assortedpaint:paint_roller_brown"
+    },
+    {
+      "tag": "c:concretes"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "minecraft:brown_concrete"
   }
 }

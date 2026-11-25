@@ -20,6 +20,8 @@ public abstract class ColorizerHorizontalBlock extends ColorizerBlock {
 		return state.setValue(HORIZONTAL_FACING, rot.rotate(state.getValue(HORIZONTAL_FACING)));
 	}
 
+	// NeoForge deprecates BlockState#rotate(Rotation) for an overload taking a level and position, which only exists in its patched jar; mirror is handed neither.
+	@SuppressWarnings("deprecation")
 	@Override
 	protected BlockState mirror(BlockState state, Mirror mirrorIn) {
 		return state.rotate(mirrorIn.getRotation(state.getValue(HORIZONTAL_FACING)));

@@ -14,8 +14,12 @@
     }
   ],
   "key": {
-    "C": "minecraft:cobblestone",
-    "I": "#c:ingots/iron"
+    "C": {
+      "item": "minecraft:cobblestone"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
   },
   "pattern": [
     " I ",
@@ -23,6 +27,7 @@
     " I "
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:reinforced_cobblestone"
   }
 }

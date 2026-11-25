@@ -16,6 +16,6 @@ public class ClientPacketHandlers {
             tileentity.setLevel(Minecraft.getInstance().player.level());
         }
 
-        Minecraft.getInstance().gui.setScreen(new NeonSignScreen((NeonSignBlockEntity) tileentity));
+        Minecraft.getInstance().setScreen(new NeonSignScreen((NeonSignBlockEntity) tileentity));
     }
 }

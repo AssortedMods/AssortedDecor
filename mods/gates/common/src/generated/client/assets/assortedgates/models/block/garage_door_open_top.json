@@ -67,6 +67,7 @@
       ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "assortedgates:block/garage_door",
     "texture": "assortedgates:block/garage_door"

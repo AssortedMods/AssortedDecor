@@ -1,13 +1,11 @@
 {
   "block.assortedhangeables.calendar": "Calendar",
   "block.assortedhangeables.neon_sign": "Neon Sign",
-  "block.assortedhangeables.neon_sign_wall": "Neon Sign",
   "block.assortedhangeables.wall_clock": "Wall Clock",
   "entity.assortedhangeables.iron_frame": "Iron Frame",
   "entity.assortedhangeables.wallpaper": "Wallpaper",
   "entity.assortedhangeables.wood_frame": "Wood Frame",
   "item.assortedhangeables.iron_frame": "Iron Frame",
-  "item.assortedhangeables.neon_sign": "Neon Sign",
   "item.assortedhangeables.wallpaper": "Wallpaper",
   "item.assortedhangeables.wood_frame": "Wood Frame",
   "itemGroup.assorteddecor": "Assorted Decor",

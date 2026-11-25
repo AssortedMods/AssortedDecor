@@ -40,7 +40,7 @@ public final class BuildingBlocks {
     public static final GemBrickSet LAPIS = gem("lapis", p -> p.mapColor(MapColor.LAPIS).requiresCorrectToolForDrops().strength(3.0F, 3.0F));
     public static final GemBrickSet REDSTONE = gem("redstone", p -> p.mapColor(MapColor.FIRE).requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.METAL));
 
-    public static final IRegistryObject<Block> IRON_BRICKS = cut("iron_bricks", Cuts.STAIRS, p -> p.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.IRON));
+    public static final IRegistryObject<Block> IRON_BRICKS = cut("iron_bricks", Cuts.STAIRS, p -> p.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.METAL));
     public static final IRegistryObject<Block> GOLD_BRICKS = cut("gold_bricks", Cuts.STAIRS, p -> p.mapColor(MapColor.GOLD).instrument(NoteBlockInstrument.BELL).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.METAL));
     public static final IRegistryObject<Block> DIAMOND_BRICKS = cut("diamond_bricks", Cuts.STAIRS, p -> p.mapColor(MapColor.DIAMOND).requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.METAL));
 
@@ -87,13 +87,11 @@ public final class BuildingBlocks {
     public static final WoodSet DARK_OAK = wood("dark_oak", () -> Blocks.DARK_OAK_PLANKS, () -> Blocks.DARK_OAK_SLAB, MapColor.COLOR_BROWN, true);
     public static final WoodSet MANGROVE = wood("mangrove", () -> Blocks.MANGROVE_PLANKS, () -> Blocks.MANGROVE_SLAB, MapColor.COLOR_RED, true);
     public static final WoodSet CHERRY = wood("cherry", () -> Blocks.CHERRY_PLANKS, () -> Blocks.CHERRY_SLAB, MapColor.TERRACOTTA_WHITE, true);
-    public static final WoodSet PALE_OAK = wood("pale_oak", () -> Blocks.PALE_OAK_PLANKS, () -> Blocks.PALE_OAK_SLAB, MapColor.QUARTZ, true);
-    public static final WoodSet POPLAR = wood("poplar", () -> Blocks.POPLAR_PLANKS, () -> Blocks.POPLAR_SLAB, MapColor.COLOR_LIGHT_GRAY, true);
     public static final WoodSet BAMBOO = wood("bamboo", () -> Blocks.BAMBOO_PLANKS, () -> Blocks.BAMBOO_SLAB, MapColor.COLOR_YELLOW, true);
     public static final WoodSet CRIMSON = wood("crimson", () -> Blocks.CRIMSON_PLANKS, () -> Blocks.CRIMSON_SLAB, MapColor.CRIMSON_STEM, false);
     public static final WoodSet WARPED = wood("warped", () -> Blocks.WARPED_PLANKS, () -> Blocks.WARPED_SLAB, MapColor.WARPED_STEM, false);
 
-    public static final IRegistryObject<Block> IRON_BEAM = shaped("iron_beam", p -> new BeamBlock(p.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.IRON)));
+    public static final IRegistryObject<Block> IRON_BEAM = shaped("iron_beam", p -> new BeamBlock(p.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.METAL)));
 
     public static final IRegistryObject<Block> MEAT_BLOCK = shaped("meat_block", p -> new HorizontalAxisBlock(Shapes.or(Block.box(0, 0, 1, 16, 16, 15), Block.box(6, 6, 0, 10, 10, 16)),
             p.mapColor(MapColor.COLOR_PINK).strength(0.7F).sound(SoundType.MUD)));
@@ -168,21 +166,6 @@ public final class BuildingBlocks {
             }
         }
         return all;
-    }
-
-    /** Burn times in ticks, as vanilla's planks, slabs and stairs; a panel is half a plank, as two framed planks make four. */
-    public static Map<Supplier<? extends Block>, Integer> fuels() {
-        Map<Supplier<? extends Block>, Integer> fuels = new LinkedHashMap<>();
-        for (WoodSet wood : WOODS) {
-            if (!wood.flammable()) {
-                continue;
-            }
-            for (Supplier<? extends Block> block : suppliersOf(wood)) {
-                int ticks = block == wood.panel() ? PANEL_BURN : block == wood.beam() ? BEAM_BURN : block.get() instanceof SlabBlock ? PLANK_BURN / 2 : PLANK_BURN;
-                fuels.put(block, ticks);
-            }
-        }
-        return fuels;
     }
 
     private static List<Supplier<? extends Block>> suppliersOf(WoodSet wood) {

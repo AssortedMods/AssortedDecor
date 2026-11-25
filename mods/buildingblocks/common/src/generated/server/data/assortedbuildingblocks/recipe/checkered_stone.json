@@ -14,8 +14,12 @@
     }
   ],
   "key": {
-    "D": "minecraft:cobbled_deepslate",
-    "L": "minecraft:calcite"
+    "D": {
+      "item": "minecraft:cobbled_deepslate"
+    },
+    "L": {
+      "item": "minecraft:calcite"
+    }
   },
   "pattern": [
     "LD",

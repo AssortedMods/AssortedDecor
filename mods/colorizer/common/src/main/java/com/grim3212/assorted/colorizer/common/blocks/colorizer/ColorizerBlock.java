@@ -38,11 +38,20 @@ public class ColorizerBlock extends ExtraPropertyBlock implements IColorizer, En
         return !stored.isAir() ? stored.getVisualShape(reader, pos, context) : super.getVisualShape(state, reader, pos, context);
     }
 
+    // NeoForge deprecates this in favour of its IBlockExtension overload, which defaults to calling
+    // it, so overriding this one is what answers pick block on both loaders.
+    @SuppressWarnings("deprecation")
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         ItemStack itemstack = new ItemStack(this);
         NBTHelper.putTag(itemstack, "stored_state", NbtUtils.writeBlockState(Blocks.AIR.defaultBlockState()));
         return itemstack;
+    }
+
+    /** Public, as {@link IColorizer} declares it; see {@link IColorizer#storedPropagatesSkylightDown}. */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return this.storedPropagatesSkylightDown(level, pos, super.propagatesSkylightDown(state, level, pos));
     }
 
     @Override
@@ -62,6 +71,8 @@ public class ColorizerBlock extends ExtraPropertyBlock implements IColorizer, En
         return stored.isAir() ? state.getBlock().getFriction() : stored.getBlock().getFriction();
     }
 
+    // NeoForge deprecates BlockState#getSoundType() for its level-aware overload, which only exists in its patched jar; common builds against vanilla, so this is the only accessor.
+    @SuppressWarnings("deprecation")
     @Override
     public SoundType getSoundType(BlockState state, LevelReader levelReader, BlockPos pos, @Nullable Entity entity) {
         BlockState stored = this.getStoredState(levelReader, pos);

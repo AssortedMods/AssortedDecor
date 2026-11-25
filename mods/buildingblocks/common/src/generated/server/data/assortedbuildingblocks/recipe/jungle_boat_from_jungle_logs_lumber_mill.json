@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "#minecraft:jungle_logs",
+  "ingredient": {
+    "tag": "minecraft:jungle_logs"
+  },
   "result": {
+    "count": 1,
     "id": "minecraft:jungle_boat"
   }
 }

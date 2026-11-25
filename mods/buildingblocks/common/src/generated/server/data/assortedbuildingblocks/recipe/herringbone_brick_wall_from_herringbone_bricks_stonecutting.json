@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:herringbone_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:herringbone_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:herringbone_brick_wall"
   }
 }

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedcolorizer:colorizer_door"
+        "recipe": "assortedcolorizer:colorizer_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

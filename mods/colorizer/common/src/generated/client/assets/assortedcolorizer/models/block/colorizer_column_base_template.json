@@ -81,10 +81,7 @@
     }
   ],
   "textures": {
-    "end": "assortedcolorizer:block/colorizer",
     "particle": "assortedcolorizer:block/colorizer",
-    "plinth": "assortedcolorizer:block/colorizer",
-    "side": "assortedcolorizer:block/colorizer",
     "stored": "assortedcolorizer:block/colorizer"
   }
 }

@@ -14,10 +14,15 @@
     }
   ],
   "ingredients": [
-    "minecraft:tuff_bricks",
-    "minecraft:vine"
+    {
+      "item": "minecraft:tuff_bricks"
+    },
+    {
+      "item": "minecraft:vine"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_tuff_bricks"
   }
 }

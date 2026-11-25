@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:tuff",
+  "ingredient": {
+    "item": "minecraft:tuff"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:tuff_tiles"
   }
 }

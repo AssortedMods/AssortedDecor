@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:cherry_parquet",
+  "ingredient": {
+    "item": "assortedbuildingblocks:cherry_parquet"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:cherry_parquet_stairs"
   }
 }

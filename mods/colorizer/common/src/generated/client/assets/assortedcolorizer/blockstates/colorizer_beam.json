@@ -2,8 +2,6 @@
   "multipart": [
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_beam_top"
       },
       "when": {
@@ -13,8 +11,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_beam_top",
         "y": 90
       },
@@ -25,8 +21,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_beam_arm_top"
       },
       "when": {
@@ -36,8 +30,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_beam_arm_top",
         "y": 90
       },
@@ -48,8 +40,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_beam_arm_top",
         "y": 180
       },
@@ -60,8 +50,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_beam_arm_top",
         "y": 270
       },
@@ -72,8 +60,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_beam_bottom"
       },
       "when": {
@@ -83,8 +69,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_beam_bottom",
         "y": 90
       },
@@ -95,8 +79,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_beam_arm_bottom"
       },
       "when": {
@@ -106,8 +88,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_beam_arm_bottom",
         "y": 90
       },
@@ -118,8 +98,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_beam_arm_bottom",
         "y": 180
       },
@@ -130,8 +108,6 @@
     },
     {
       "apply": {
-        "type": "assortedlib:specification",
-        "fabric:type": "assortedlib:specification",
         "model": "assortedcolorizer:block/colorizer_beam_arm_bottom",
         "y": 270
       },

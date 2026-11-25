@@ -2,55 +2,51 @@ package com.grim3212.assorted.colorizer.client.model;
 
 import com.google.common.collect.ImmutableMap;
 import com.grim3212.assorted.lib.client.model.loaders.context.IModelBakingContext;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.renderer.block.dispatch.SingleVariant;
+import com.mojang.datafixers.util.Either;
+import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ResolvedModel;
-import net.minecraft.client.resources.model.SimpleModelWrapper;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.sprite.TextureSlots;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 /**
  * The json colorizer: the {@code "colorizer"} object names a parent model, re-baked per stored
- * block state with that block's texture in the {@code stored} slot. A json model cannot be copied
- * and retextured, so the parent chain is walked here as vanilla inheritance does (overrides first,
- * then the parent's slots), and {@link ResolvedModel#findTopGeometry} supplies the geometry.
+ * block state with that block's texture in the {@code stored} slot. Each bake is a child model of
+ * that parent holding only texture overrides, the same as a json that names the parent and sets
+ * {@code textures} would be, so the parent's geometry, inheritance and display settings all apply.
  */
 public class ColorizerBakedModel extends ColorizerBaseBakedModel<ColorizerUnbakedModel.Colorizer> {
 
-    public ColorizerBakedModel(IModelBakingContext context, ColorizerUnbakedModel.Colorizer unbakedColorizer, ModelBaker bakery, ModelState transform, Identifier name) {
-        super(context, unbakedColorizer, bakery, transform, name);
+    private final UnbakedModel parent;
+
+    public ColorizerBakedModel(IModelBakingContext context, ColorizerUnbakedModel.Colorizer unbakedColorizer, UnbakedModel parent, ModelBaker bakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState transform, ResourceLocation name) {
+        super(context, unbakedColorizer, bakery, spriteGetter, transform, name);
+        this.parent = parent;
     }
 
     @Override
-    protected BlockStateModel generateModel(ImmutableMap<String, String> textures) {
-        ResolvedModel parent = this.bakery.getModel(this.model.parent());
+    protected BakedModel generateModel(ImmutableMap<String, String> textures) {
+        Map<String, Either<Material, String>> slots = new HashMap<>();
+        this.model.textures().forEach((slot, texture) -> slots.put(slot, slot(texture)));
+        textures.forEach((slot, texture) -> slots.put(slot, slot(texture)));
 
-        TextureSlots.Data.Builder overrides = new TextureSlots.Data.Builder();
-        this.model.textures().forEach((slot, texture) -> overrides.addTexture(slot, new Material(Identifier.parse(texture))));
-        textures.forEach((slot, texture) -> overrides.addTexture(slot, new Material(Identifier.parse(texture))));
-
-        TextureSlots.Resolver resolver = new TextureSlots.Resolver();
-        resolver.addLast(overrides.build());
-        for (ResolvedModel current = parent; current != null; current = current.parent()) {
-            resolver.addLast(current.wrapped().textureSlots());
-        }
-
-        TextureSlots slots = resolver.resolve(this.debugName);
-
-        QuadCollection quads = ResolvedModel.findTopGeometry(parent).bake(slots, this.bakery, this.transform, this.debugName);
-        boolean ambientOcclusion = ResolvedModel.findTopAmbientOcclusion(parent);
-        Material.Baked particle = this.bakery.materials().resolveSlot(slots, "particle", this.debugName);
-
-        return new SingleVariant(new SimpleModelWrapper(quads, ambientOcclusion, particle));
+        BlockModel child = new BlockModel(this.model.parent(), List.of(), slots, null, null, ItemTransforms.NO_TRANSFORMS, List.of());
+        child.name = this.name.toString();
+        // Only the child's own parent is looked up: the parent's chain was resolved when this baked.
+        child.resolveParents(location -> location.equals(this.model.parent()) ? this.parent : this.bakery.getModel(location));
+        return child.bake(this.bakery, child, this.spriteGetter, this.transform, true);
     }
 
-    // The item override list that used to live here is now
-    // com.grim3212.assorted.colorizer.client.model.ColorizerItemModel: ItemOverrides was deleted, and an
-    // item's model is a codec registered ItemModel type whose update() is handed the ItemStack. It
-    // reads the same "stored_state" tag and reaches this same cache, so an item and a placed block of
-    // the same colorizer draw identically.
+    private static Either<Material, String> slot(String texture) {
+        return texture.startsWith("#") ? Either.right(texture.substring(1)) : Either.left(blockMaterial(texture));
+    }
 }

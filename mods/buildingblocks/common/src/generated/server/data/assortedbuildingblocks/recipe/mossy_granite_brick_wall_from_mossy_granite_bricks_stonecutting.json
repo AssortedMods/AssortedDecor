@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:mossy_granite_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:mossy_granite_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_granite_brick_wall"
   }
 }

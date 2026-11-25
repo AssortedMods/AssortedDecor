@@ -14,10 +14,15 @@
     }
   ],
   "ingredients": [
-    "assortedbuildingblocks:diorite_bricks",
-    "minecraft:moss_block"
+    {
+      "item": "assortedbuildingblocks:diorite_bricks"
+    },
+    {
+      "item": "minecraft:moss_block"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_diorite_bricks"
   }
 }

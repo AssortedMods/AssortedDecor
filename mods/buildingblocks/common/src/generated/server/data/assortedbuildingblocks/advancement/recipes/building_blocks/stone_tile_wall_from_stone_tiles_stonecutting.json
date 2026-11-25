@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:stone_tile_wall_from_stone_tiles_stonecutting"
+        "recipe": "assortedbuildingblocks:stone_tile_wall_from_stone_tiles_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

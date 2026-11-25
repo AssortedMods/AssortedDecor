@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:dark_oak_parquet",
+  "ingredient": {
+    "item": "assortedbuildingblocks:dark_oak_parquet"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:dark_oak_parquet_stairs"
   }
 }

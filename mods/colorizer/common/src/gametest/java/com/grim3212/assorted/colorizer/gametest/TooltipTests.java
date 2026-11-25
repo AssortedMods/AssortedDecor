@@ -11,7 +11,6 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.ArrayList;
@@ -19,9 +18,11 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
+import static com.grim3212.assorted.lib.test.TestSupport.*;
+
 /**
  * Item tooltip lines, which come from data components. NeoForge also builds the full tooltip on the
- * server, so there it is checked too; {@code ColorizerClientGameTests} covers Fabric.
+ * server, so there it is checked too. Fabric adds them on the client only, which no server test sees.
  */
 final class TooltipTests {
 
@@ -43,18 +44,12 @@ final class TooltipTests {
     }
 
     private static void assertLine(GameTestHelper helper, ItemStack stack, String key) {
-        Item.TooltipContext context = Item.TooltipContext.of(helper.getLevel());
-        List<Component> lines = new ArrayList<>();
-        stack.addToTooltip(ColorizerDataComponents.COLORIZER_BRUSH_INFO.get(), context, TooltipDisplay.DEFAULT, lines::add, TooltipFlag.NORMAL);
-        helper.assertValueEqual(lines.stream().map(TooltipTests::key).toList(), List.of(key), "the brush's tooltip");
+        helper.assertValueEqual(tooltipKeys(helper, stack, ColorizerDataComponents.COLORIZER_BRUSH_INFO.get()), List.of(key), "the brush's tooltip");
 
-        if ("Forge".equals(Services.PLATFORM.getPlatformName())) {
-            List<String> full = stack.getTooltipLines(context, null, TooltipFlag.NORMAL).stream().map(TooltipTests::key).toList();
+        // NeoForge adds the component's lines on the server too; Fabric only on the client.
+        if (onNeoForge()) {
+            List<String> full = fullTooltipKeys(helper, stack);
             helper.assertTrue(full.contains(key), key + " is missing from the brush's tooltip " + full);
         }
-    }
-
-    private static String key(Component line) {
-        return line.getContents() instanceof TranslatableContents translatable ? translatable.getKey() : line.getString();
     }
 }

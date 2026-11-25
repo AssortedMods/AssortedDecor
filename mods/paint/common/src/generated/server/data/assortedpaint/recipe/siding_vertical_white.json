@@ -10,6 +10,7 @@
     }
   ],
   "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "fabric:all_mods_loaded",
@@ -23,9 +24,15 @@
     }
   ],
   "ingredients": [
-    "#assortedpaint:siding_binders",
-    "#c:cobblestones",
-    "assortedpaint:paint_roller_white"
+    {
+      "tag": "assortedpaint:siding_binders"
+    },
+    {
+      "tag": "c:cobblestones"
+    },
+    {
+      "item": "assortedpaint:paint_roller_white"
+    }
   ],
   "result": {
     "components": {

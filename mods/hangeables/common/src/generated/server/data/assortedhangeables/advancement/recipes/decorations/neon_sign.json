@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedhangeables:neon_sign"
+        "recipe": "assortedhangeables:neon_sign"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -15,32 +15,6 @@
     },
     {
       "apply": {
-        "model": "assortedbuildingblocks:block/chain_link_fence_side",
-        "y": 90
-      },
-      "when": {
-        "east": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "assortedbuildingblocks:block/chain_link_fence_side_alt"
-      },
-      "when": {
-        "south": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "assortedbuildingblocks:block/chain_link_fence_side_alt",
-        "y": 90
-      },
-      "when": {
-        "west": "true"
-      }
-    },
-    {
-      "apply": {
         "model": "assortedbuildingblocks:block/chain_link_fence_noside"
       },
       "when": {
@@ -49,10 +23,10 @@
     },
     {
       "apply": {
-        "model": "assortedbuildingblocks:block/chain_link_fence_noside_alt"
+        "model": "assortedbuildingblocks:block/chain_link_fence_side_alt"
       },
       "when": {
-        "east": "false"
+        "south": "true"
       }
     },
     {
@@ -66,11 +40,37 @@
     },
     {
       "apply": {
+        "model": "assortedbuildingblocks:block/chain_link_fence_side_alt",
+        "y": 90
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
         "model": "assortedbuildingblocks:block/chain_link_fence_noside",
         "y": 270
       },
       "when": {
         "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "assortedbuildingblocks:block/chain_link_fence_side",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "assortedbuildingblocks:block/chain_link_fence_noside_alt"
+      },
+      "when": {
+        "east": "false"
       }
     }
   ]

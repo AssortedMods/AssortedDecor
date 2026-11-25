@@ -5,8 +5,6 @@ import com.grim3212.assorted.lib.data.LibItemTagProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.TagAppender;
-import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -30,10 +28,10 @@ public class BuildingBlocksItemTagProvider extends LibItemTagProvider {
         Function<TagKey<Item>, ItemTagger> tagger = (tag) -> new ItemTagger(appender.apply(tag));
 
         BuildingBlocks.cuts().values().forEach(cuts -> {
-            tagger.apply(BlockItemTags.SLABS.item()).add(cuts.slab().get().asItem());
-            tagger.apply(BlockItemTags.STAIRS.item()).add(cuts.stairs().get().asItem());
+            tagger.apply(ItemTags.SLABS).add(cuts.slab().get().asItem());
+            tagger.apply(ItemTags.STAIRS).add(cuts.stairs().get().asItem());
             if (cuts.wall() != null) {
-                tagger.apply(BlockItemTags.WALLS.item()).add(cuts.wall().get().asItem());
+                tagger.apply(ItemTags.WALLS).add(cuts.wall().get().asItem());
             }
         });
         // Vanilla's burn times read these, and leave the nether woods out of the furnace.

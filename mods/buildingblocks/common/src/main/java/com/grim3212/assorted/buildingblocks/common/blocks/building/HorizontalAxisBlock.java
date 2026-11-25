@@ -25,7 +25,7 @@ public class HorizontalAxisBlock extends Block {
 
     public HorizontalAxisBlock(VoxelShape zAxis, Properties props) {
         super(props);
-        this.shapes = Shapes.rotateHorizontalAxis(zAxis);
+        this.shapes = HorizontalShapes.rotateHorizontalAxis(zAxis);
         this.registerDefaultState(this.stateDefinition.any().setValue(AXIS, Direction.Axis.Z));
     }
 

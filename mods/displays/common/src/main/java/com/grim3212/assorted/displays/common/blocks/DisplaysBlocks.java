@@ -5,8 +5,6 @@ import com.grim3212.assorted.lib.registry.IRegistryObject;
 import com.grim3212.assorted.lib.registry.RegistryProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
@@ -40,17 +38,14 @@ public class DisplaysBlocks {
      * unwaxed. Only the four unwaxed ones tick; a waxed case never changes, so it is a plain
      * display case and is not given {@code randomTicks}.
      */
-    public static final WeatheringCopperCollection<IRegistryObject<DisplayCaseBlock>> COPPER_DISPLAY_CASES = registerCopperDisplayCases();
+    public static final CopperFamily<IRegistryObject<DisplayCaseBlock>> COPPER_DISPLAY_CASES = registerCopperDisplayCases();
 
     public static final IRegistryObject<MuseumDisplayCaseBlock> MUSEUM_DISPLAY_CASE = register("museum_display_case", props -> new MuseumDisplayCaseBlock(displayCase(props).mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(1.0F, 5.0F)));
 
-    private static WeatheringCopperCollection<IRegistryObject<DisplayCaseBlock>> registerCopperDisplayCases() {
-        WeatheringCopperCollection<String> names = WeatheringCopperCollection.prefixWithState(WeatheringCopperCollection.create("copper_display_case"));
-        return names.apply(
-                weathering -> WeatheringCopperCollection.zipMap(WeatheringCopperCollection.STATES, weathering,
-                        (age, name) -> register(name, props -> new WeatheringDisplayCaseBlock(age, copperDisplayCase(props, age, age != WeatherState.OXIDIZED)))),
-                waxed -> WeatheringCopperCollection.zipMap(WeatheringCopperCollection.STATES, waxed,
-                        (age, name) -> register(name, props -> new DisplayCaseBlock(copperDisplayCase(props, age, false)))));
+    private static CopperFamily<IRegistryObject<DisplayCaseBlock>> registerCopperDisplayCases() {
+        return CopperFamily.create("copper_display_case",
+                (age, name) -> register(name, props -> new WeatheringDisplayCaseBlock(age, copperDisplayCase(props, age, age != WeatherState.OXIDIZED))),
+                (age, name) -> register(name, props -> new DisplayCaseBlock(copperDisplayCase(props, age, false))));
     }
 
     /**
@@ -90,15 +85,11 @@ public class DisplaysBlocks {
     }
 
     private static <T extends Block> IRegistryObject<T> registerNoItem(String name, Function<BlockBehaviour.Properties, ? extends T> factory) {
-        // Since 1.21.2 every block has to know its own id before it is constructed, so the
-        // properties are built here where the registration name is known.
-        final ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
-        return BLOCKS.register(name, () -> factory.apply(BlockBehaviour.Properties.of().setId(key)));
+        return BLOCKS.register(name, () -> factory.apply(BlockBehaviour.Properties.of()));
     }
 
     private static Supplier<BlockItem> item(final String name, final IRegistryObject<? extends Block> block) {
-        final ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
-        return () -> new BlockItem(block.get(), new Item.Properties().useBlockDescriptionPrefix().setId(key));
+        return () -> new BlockItem(block.get(), new Item.Properties());
     }
 
     /** Every display case, the museum one last; the rest differ only in their frame. */

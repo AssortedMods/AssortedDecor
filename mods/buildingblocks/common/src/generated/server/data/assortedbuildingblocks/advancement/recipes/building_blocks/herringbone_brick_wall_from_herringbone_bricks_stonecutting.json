@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedbuildingblocks:herringbone_brick_wall_from_herringbone_bricks_stonecutting"
+        "recipe": "assortedbuildingblocks:herringbone_brick_wall_from_herringbone_bricks_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

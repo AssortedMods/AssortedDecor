@@ -12,7 +12,9 @@
       "part": "assortedcolorizer"
     }
   ],
-  "ingredient": "assortedcolorizer:colorizer",
+  "ingredient": {
+    "item": "assortedcolorizer:colorizer"
+  },
   "result": {
     "count": 2,
     "id": "assortedcolorizer:colorizer_slab"

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedcolorizer:colorizer_stairs_stonecutting"
+        "recipe": "assortedcolorizer:colorizer_stairs_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

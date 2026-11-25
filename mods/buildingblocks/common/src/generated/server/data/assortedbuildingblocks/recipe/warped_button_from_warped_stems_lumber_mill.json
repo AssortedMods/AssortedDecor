@@ -12,7 +12,9 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "#minecraft:warped_stems",
+  "ingredient": {
+    "tag": "minecraft:warped_stems"
+  },
   "result": {
     "count": 4,
     "id": "minecraft:warped_button"

@@ -2,14 +2,14 @@ package com.grim3212.assorted.paint.common.crafting;
 
 import com.grim3212.assorted.lib.util.DyeHelper;
 import com.grim3212.assorted.paint.common.items.PaintRollerItem;
-import com.mojang.serialization.MapCodec;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
@@ -23,12 +23,13 @@ import java.util.Map;
  */
 public class RollerDyeingRecipe extends CustomRecipe {
 
-    public static final RollerDyeingRecipe INSTANCE = new RollerDyeingRecipe();
-    public static final MapCodec<RollerDyeingRecipe> MAP_CODEC = MapCodec.unit(INSTANCE);
-    public static final StreamCodec<RegistryFriendlyByteBuf, RollerDyeingRecipe> STREAM_CODEC = StreamCodec.unit(INSTANCE);
-    public static final RecipeSerializer<RollerDyeingRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
+    public static final RecipeSerializer<RollerDyeingRecipe> SERIALIZER = new SimpleCraftingRecipeSerializer<>(RollerDyeingRecipe::new);
 
     private static final List<Map<DyeColor, Block>> DYEABLE = List.of(DyeHelper.WOOL_BY_DYE, DyeHelper.CARPET_BY_DYE);
+
+    public RollerDyeingRecipe(CraftingBookCategory category) {
+        super(category);
+    }
 
     @Override
     public boolean matches(CraftingInput input, Level level) {
@@ -36,7 +37,7 @@ public class RollerDyeingRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input) {
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         Block result = this.result(input);
         return result == null ? ItemStack.EMPTY : new ItemStack(result);
     }
@@ -71,6 +72,11 @@ public class RollerDyeingRecipe extends CustomRecipe {
             }
         }
         return null;
+    }
+
+    @Override
+    public boolean canCraftInDimensions(int width, int height) {
+        return width * height >= 2;
     }
 
     @Override

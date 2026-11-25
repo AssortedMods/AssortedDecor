@@ -12,7 +12,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerEntity;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -23,11 +22,10 @@ import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -35,7 +33,6 @@ import org.jetbrains.annotations.Nullable;
 public abstract class FrameEntity extends HangingEntity {
 
     protected float resistance = 0.0F;
-    private AABB fireboundingBox = new AABB(0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D);
 
     private static final EntityDataAccessor<Boolean> BURNT = SynchedEntityData.defineId(FrameEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> FRAME_ID = SynchedEntityData.defineId(FrameEntity.class, EntityDataSerializers.INT);
@@ -71,7 +68,6 @@ public abstract class FrameEntity extends HangingEntity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
         builder.define(FRAME_ID, 1);
         builder.define(COLOR_RED, 255);
         builder.define(COLOR_GREEN, 255);
@@ -88,7 +84,7 @@ public abstract class FrameEntity extends HangingEntity {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+    public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         if (player.mayUseItemAt(this.getPos(), this.getDirection(), itemstack)) {
             if (!itemstack.isEmpty()) {
@@ -221,10 +217,8 @@ public abstract class FrameEntity extends HangingEntity {
         return new AABB(x - width, y - height, z - depth, x + width, y + height, z + depth);
     }
 
-    @Override
-    protected void recalculateBoundingBox() {
-        super.recalculateBoundingBox();
-
+    /** The frame's box grown a little, and out a block from the wall, for catching fire. */
+    private AABB fireBoundingBox() {
         AABB box = this.getBoundingBox();
         Vec3 center = box.getCenter();
         double width = box.getXsize() / 2.0D;
@@ -241,7 +235,7 @@ public abstract class FrameEntity extends HangingEntity {
             depth += 0.1D;
         }
 
-        this.fireboundingBox = new AABB(center.x - width, center.y - height, center.z - depth, center.x + width, center.y + height, center.z + depth);
+        return new AABB(center.x - width, center.y - height, center.z - depth, center.x + width, center.y + height, center.z + depth);
     }
 
     private double offs(int size) {
@@ -251,7 +245,7 @@ public abstract class FrameEntity extends HangingEntity {
     @Override
     public void tick() {
         if (this.getFrameMaterial() == FrameMaterial.WOOD && HangeablesCommonMod.COMMON_CONFIG.framesBurn.get()) {
-            if (this.level().getBlockStates(this.fireboundingBox.expandTowards(-0.001D, -0.001D, -0.001D)).anyMatch((state) -> state.getBlock() instanceof BaseFireBlock) && !this.getBurned()) {
+            if (this.level().getBlockStates(this.fireBoundingBox().expandTowards(-0.001D, -0.001D, -0.001D)).anyMatch((state) -> state.getBlock() instanceof BaseFireBlock) && !this.getBurned()) {
                 dyeFrame(DyeColor.BLACK, true);
             }
         }
@@ -279,29 +273,27 @@ public abstract class FrameEntity extends HangingEntity {
 
     @Override
     public boolean canCollideWith(Entity ent) {
-        return ent instanceof Player && this.canBeCollidedWith(ent);
+        return ent instanceof Player && this.canBeCollidedWith();
     }
 
     @Override
-    public boolean canBeCollidedWith(@Nullable Entity other) {
+    public boolean canBeCollidedWith() {
         return getCurrentFrame().isCollidable;
     }
 
     @Override
-    public boolean hurtClient(DamageSource damagesource) {
-        return !this.isInvulnerableToBase(damagesource);
-    }
-
-    @Override
-    public boolean hurtServer(ServerLevel level, DamageSource damagesource, float damage) {
-        if (this.isInvulnerableToBase(damagesource)) {
+    public boolean hurt(DamageSource damagesource, float damage) {
+        if (this.isInvulnerableTo(damagesource)) {
             return false;
+        }
+        if (this.level().isClientSide()) {
+            return true;
         }
 
         if (!this.isRemoved() && (damagesource.getEntity() instanceof Player || damage > this.resistance)) {
             this.discard();
             this.markHurt();
-            this.dropItem(level, damagesource.getEntity());
+            this.dropItem(damagesource.getEntity());
             return true;
         }
 
@@ -325,7 +317,7 @@ public abstract class FrameEntity extends HangingEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    public void addAdditionalSaveData(CompoundTag output) {
         super.addAdditionalSaveData(output);
         output.putByte("Facing", (byte) this.getDirection().get2DDataValue());
         output.putInt("Motive", this.getFrameID());
@@ -338,15 +330,15 @@ public abstract class FrameEntity extends HangingEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    public void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
-        this.getEntityData().set(COLOR_RED, input.getIntOr("Red", 255));
-        this.getEntityData().set(COLOR_GREEN, input.getIntOr("Green", 255));
-        this.getEntityData().set(COLOR_BLUE, input.getIntOr("Blue", 255));
+        this.getEntityData().set(COLOR_RED, input.contains("Red") ? input.getInt("Red") : 255);
+        this.getEntityData().set(COLOR_GREEN, input.contains("Green") ? input.getInt("Green") : 255);
+        this.getEntityData().set(COLOR_BLUE, input.contains("Blue") ? input.getInt("Blue") : 255);
         setResistance(this.getFrameMaterial());
-        this.getEntityData().set(FRAME_ID, input.getIntOr("Motive", 1));
-        this.getEntityData().set(BURNT, input.getBooleanOr("Burnt", false));
-        this.setDirection(Direction.from2DDataValue(input.getByteOr("Facing", (byte) 0)));
+        this.getEntityData().set(FRAME_ID, input.contains("Motive") ? input.getInt("Motive") : 1);
+        this.getEntityData().set(BURNT, input.getBoolean("Burnt"));
+        this.setDirection(Direction.from2DDataValue(input.getByte("Facing")));
     }
 
     public int getWidth() {
@@ -358,14 +350,14 @@ public abstract class FrameEntity extends HangingEntity {
     }
 
     @Override
-    public void dropItem(ServerLevel level, @Nullable Entity brokenEntity) {
-        if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
+    public void dropItem(@Nullable Entity brokenEntity) {
+        if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
             this.playBreakSound();
             if (brokenEntity instanceof Player playerentity && playerentity.getAbilities().instabuild) {
                 return;
             }
 
-            this.spawnAtLocation(level, this.getFrameMaterial().getFrameItem());
+            this.spawnAtLocation(this.getFrameMaterial().getFrameItem());
         }
     }
 

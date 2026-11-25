@@ -5,8 +5,6 @@ import com.grim3212.assorted.lib.registry.IRegistryObject;
 import com.grim3212.assorted.lib.registry.RegistryProvider;
 import com.grim3212.assorted.roads.Constants;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -30,10 +28,10 @@ public class RoadsBlocks {
     public static final IRegistryObject<Block> STONE_PATH = register("stone_path", props -> new Block(props.mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).sound(SoundType.STONE).strength(0.5F, 10.0F).requiresCorrectToolForDrops()));
 
     /**
-     * What makes the sidewalk the quicker surface. Not {@code friction}: below vanilla's 0.6
-     * {@code LivingEntity#getFrictionInfluencedSpeed} no longer pays the acceleration back, so a low
-     * friction only shortens the momentum carried between ticks. The factor multiplies horizontal
-     * velocity every tick, settling a walk at {@code s / (1 - 0.546 * s)} times the base speed.
+     * What makes the sidewalk the quicker surface. Not {@code friction}: a low friction speeds a
+     * walker up only by making the block slippery, so they slide on past where they
+     * stopped. The factor multiplies horizontal velocity every tick in {@code Entity#move}, settling
+     * a walk at {@code s / (1 - 0.546 * s)} times the base speed.
      */
     public static final float SIDEWALK_SPEED_FACTOR = 1.35F;
 
@@ -57,15 +55,11 @@ public class RoadsBlocks {
     }
 
     private static <T extends Block> IRegistryObject<T> registerNoItem(String name, Function<BlockBehaviour.Properties, ? extends T> factory) {
-        // Since 1.21.2 every block has to know its own id before it is constructed, so the
-        // properties are built here where the registration name is known.
-        final ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
-        return BLOCKS.register(name, () -> factory.apply(BlockBehaviour.Properties.of().setId(key)));
+        return BLOCKS.register(name, () -> factory.apply(BlockBehaviour.Properties.of()));
     }
 
     private static Supplier<BlockItem> item(final String name, final IRegistryObject<? extends Block> block) {
-        final ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name));
-        return () -> new BlockItem(block.get(), new Item.Properties().useBlockDescriptionPrefix().setId(key));
+        return () -> new BlockItem(block.get(), new Item.Properties());
     }
 
     public static void init() {

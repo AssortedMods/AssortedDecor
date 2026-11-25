@@ -4,9 +4,7 @@ import com.grim3212.assorted.displays.common.blocks.blockentity.CageBlockEntity;
 import com.grim3212.assorted.lib.core.inventory.locking.StorageUtil;
 import com.grim3212.assorted.lib.platform.Services;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -43,7 +41,7 @@ public class CageBlock extends Block implements EntityBlock {
             }
         }
 
-        return InteractionResult.SUCCESS;
+        return InteractionResult.sidedSuccess(worldIn.isClientSide());
     }
 
     @Override
@@ -64,13 +62,16 @@ public class CageBlock extends Block implements EntityBlock {
 
     }
 
-    /**
-     * {@code onRemove} split in two: the block entity is already gone by the time this runs, so
-     * dropping the caged stack moved onto {@link CageBlockEntity#preRemoveSideEffects}.
-     */
+    /** Drops the caged stack through the block entity while it still exists, but only when the block itself goes. */
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        level.updateNeighbourForOutputSignal(pos, this);
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock())) {
+            if (level.getBlockEntity(pos) instanceof CageBlockEntity cage) {
+                cage.onBlockRemoved(level, pos);
+            }
+            level.updateNeighbourForOutputSignal(pos, this);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override
@@ -79,12 +80,12 @@ public class CageBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos, Direction direction) {
+    protected int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos) {
         if (worldIn.getBlockEntity(pos) instanceof CageBlockEntity cageBlockEntity) {
             return StorageUtil.getRedstoneSignalFromContainer(cageBlockEntity.getItemStackStorageHandler());
         }
 
-        return super.getAnalogOutputSignal(blockState, worldIn, pos, direction);
+        return super.getAnalogOutputSignal(blockState, worldIn, pos);
     }
 
     @Override

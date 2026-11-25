@@ -1,6 +1,5 @@
 package com.grim3212.assorted.hangeables.common.blocks;
 
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.util.RandomSource;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
@@ -30,6 +29,12 @@ public class NeonSignWallBlock extends NeonSignBlock {
     public NeonSignWallBlock(Properties properties) {
         super(properties);
         registerDefaultState(this.stateDefinition.any().setValue(WallSignBlock.FACING, Direction.NORTH).setValue(WallSignBlock.WATERLOGGED, false));
+    }
+
+    /** Named as the neon sign it is the wall form of, as vanilla's wall signs are. */
+    @Override
+    public String getDescriptionId() {
+        return this.asItem().getDescriptionId();
     }
 
     @Override
@@ -73,9 +78,8 @@ public class NeonSignWallBlock extends NeonSignBlock {
     }
 
     @Override
-    protected BlockState updateShape(BlockState stateIn, LevelReader worldIn, ScheduledTickAccess ticks, BlockPos currentPos,
-            Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
-        return facing.getOpposite() == stateIn.getValue(WallSignBlock.FACING) && !stateIn.canSurvive(worldIn, currentPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(stateIn, worldIn, ticks, currentPos, facing, facingPos, facingState, random);
+    protected BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos) {
+        return facing.getOpposite() == stateIn.getValue(WallSignBlock.FACING) && !stateIn.canSurvive(worldIn, currentPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(stateIn, facing, facingState, worldIn, currentPos, facingPos);
     }
 
     @Override
@@ -85,6 +89,6 @@ public class NeonSignWallBlock extends NeonSignBlock {
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirrorIn) {
-        return state.rotate(mirrorIn.getRotation(state.getValue(WallSignBlock.FACING)));
+        return this.rotate(state, mirrorIn.getRotation(state.getValue(WallSignBlock.FACING)));
     }
 }

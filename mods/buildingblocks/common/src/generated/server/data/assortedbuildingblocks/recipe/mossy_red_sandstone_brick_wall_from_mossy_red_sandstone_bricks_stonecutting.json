@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:mossy_red_sandstone_bricks",
+  "ingredient": {
+    "item": "assortedbuildingblocks:mossy_red_sandstone_bricks"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_red_sandstone_brick_wall"
   }
 }

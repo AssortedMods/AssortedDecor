@@ -14,7 +14,9 @@
     }
   ],
   "key": {
-    "P": "assortedgates:garage_panel"
+    "P": {
+      "item": "assortedgates:garage_panel"
+    }
   },
   "pattern": [
     "P",
@@ -22,6 +24,7 @@
     "P"
   ],
   "result": {
+    "count": 1,
     "id": "assortedgates:garage_door"
   }
 }

@@ -3,7 +3,6 @@
   "colorizer": {
     "parent": "assortedcolorizer:block/trapdoor_bottom"
   },
-  "fabric:type": "assortedcolorizer:colorizer",
   "loader": "assortedcolorizer:colorizer",
   "textures": {
     "particle": "assortedcolorizer:block/colorizer"

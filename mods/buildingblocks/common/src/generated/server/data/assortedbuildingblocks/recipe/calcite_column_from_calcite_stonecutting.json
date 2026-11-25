@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:calcite",
+  "ingredient": {
+    "item": "minecraft:calcite"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:calcite_column"
   }
 }

@@ -14,10 +14,15 @@
     }
   ],
   "ingredients": [
-    "assortedbuildingblocks:diorite_bricks",
-    "minecraft:vine"
+    {
+      "item": "assortedbuildingblocks:diorite_bricks"
+    },
+    {
+      "item": "minecraft:vine"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:mossy_diorite_bricks"
   }
 }

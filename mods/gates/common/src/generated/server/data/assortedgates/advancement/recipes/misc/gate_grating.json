@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "assortedgates:gate_grating"
+        "recipe": "assortedgates:gate_grating"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

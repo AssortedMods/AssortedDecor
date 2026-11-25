@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "minecraft:smooth_red_sandstone",
+  "ingredient": {
+    "item": "minecraft:smooth_red_sandstone"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:red_sandstone_tiles"
   }
 }

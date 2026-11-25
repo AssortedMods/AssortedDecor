@@ -6,6 +6,7 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "fabric:load_conditions": [
     {
       "condition": "assortedlib:part_enabled",
@@ -13,9 +14,15 @@
     }
   ],
   "key": {
-    "R": "#c:rods/wooden",
-    "S": "#c:strings",
-    "X": "assortedcolorizer:colorizer"
+    "R": {
+      "tag": "c:rods/wooden"
+    },
+    "S": {
+      "tag": "c:strings"
+    },
+    "X": {
+      "item": "assortedcolorizer:colorizer"
+    }
   },
   "pattern": [
     " SX",
@@ -23,6 +30,7 @@
     "R  "
   ],
   "result": {
+    "count": 1,
     "id": "assortedcolorizer:colorizer_brush"
   }
 }

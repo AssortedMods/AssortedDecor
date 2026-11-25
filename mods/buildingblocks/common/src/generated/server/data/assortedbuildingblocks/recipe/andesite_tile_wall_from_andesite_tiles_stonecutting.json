@@ -12,8 +12,11 @@
       "part": "assortedbuildingblocks"
     }
   ],
-  "ingredient": "assortedbuildingblocks:andesite_tiles",
+  "ingredient": {
+    "item": "assortedbuildingblocks:andesite_tiles"
+  },
   "result": {
+    "count": 1,
     "id": "assortedbuildingblocks:andesite_tile_wall"
   }
 }
