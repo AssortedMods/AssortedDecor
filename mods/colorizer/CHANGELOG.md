@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+
+- Fixed the colorizer fire pit, covered fire pit, fire ring and stove not showing the block brushed onto them
+
 ## 2.0.0
 
 Updated to Minecraft 26.3, for NeoForge and Fabric.
