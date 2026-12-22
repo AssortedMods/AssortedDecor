@@ -505,7 +505,7 @@ public class ColorizerBlockstateProvider extends ModelProvider {
      */
     private void fireplaceBase(BlockModelGenerators blockModels, Block b, Identifier body, Identifier fire) {
         blockModels.blockStateOutput.accept(MultiPartGenerator.multiPart(b)
-                .with(BlockModelGenerators.plainVariant(body))
+                .with(colorizerVariant(body))
                 .with(BlockModelGenerators.condition().term(ColorizerFireplaceBaseBlock.ACTIVE, true), BlockModelGenerators.plainVariant(fire)));
 
         colorizerItem(blockModels, b, body);
