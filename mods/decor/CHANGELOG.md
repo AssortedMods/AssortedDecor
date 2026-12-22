@@ -1,5 +1,10 @@
 # Changelog
 
+## 13.0.2
+
+- Includes Assorted Colorizer 2.0.1, which fixes the colorizer fire pit, covered fire pit, fire ring and stove
+  not showing the block brushed onto them
+
 ## 13.0.1
 
 - Includes Assorted Building Blocks 2.0.1, which fixes worlds not loading when another mod adds steel or

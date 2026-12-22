@@ -48,6 +48,7 @@ final class AssetTests {
     static void register(BiConsumer<String, Consumer<GameTestHelper>> out) {
         out.accept("mod_assets_are_complete", AssetTests::modAssetsAreComplete);
         out.accept("colorizer_items_draw_their_stored_block", AssetTests::colorizerItemsDrawTheirStoredBlock);
+        out.accept("colorizer_blocks_draw_their_stored_block", AssetTests::colorizerBlocksDrawTheirStoredBlock);
         out.accept("loader_models_are_read_on_both_loaders", AssetTests::loaderModelsAreReadOnBothLoaders);
         out.accept("every_recipe_loads_or_is_conditioned_off", AssetTests::everyRecipeLoadsOrIsConditionedOff);
         out.accept("every_item_tag_has_a_name", AssetTests::everyItemTagHasAName);
@@ -125,6 +126,53 @@ final class AssetTests {
 
         helper.assertTrue(checked > 20, "only " + checked + " colorizer items were found to check");
         helper.assertTrue(wrong.isEmpty(), wrong.size() + " colorizer item(s) cannot draw their stored block: " + String.join("; ", wrong));
+        helper.succeed();
+    }
+
+    /**
+     * Every blockstate variant that points at a colorizer model is an {@code assortedlib:specification}
+     * variant. A plain variant bakes the empty colorizer once and never sees the block entity, so
+     * the block keeps its blank look whatever is brushed onto it, and nothing warns.
+     */
+    private static void colorizerBlocksDrawTheirStoredBlock(GameTestHelper helper) {
+        List<String> wrong = new ArrayList<>();
+        int checked = 0;
+
+        for (IRegistryObject<? extends Block> registered : ColorizerBlocks.colorizerBlocks()) {
+            Identifier id = BuiltInRegistries.BLOCK.getKey(registered.get());
+            JsonObject blockstate = readJson("/assets/" + id.getNamespace() + "/blockstates/" + id.getPath() + ".json");
+            if (blockstate == null) {
+                wrong.add(id + " has no blockstate");
+                continue;
+            }
+
+            int colorizerVariants = 0;
+            for (JsonObject variant : blockstateVariants(blockstate)) {
+                if (!variant.has("model")) {
+                    continue;
+                }
+                Identifier modelId = Identifier.parse(variant.get("model").getAsString());
+                JsonObject model = readJson("/assets/" + modelId.getNamespace() + "/models/" + modelId.getPath() + ".json");
+                // Both of the mod's loaders, colorizer and colorizer_obj, read the stored block.
+                if (model == null || !model.has("loader") || !model.get("loader").getAsString().startsWith(Constants.MOD_ID + ":colorizer")) {
+                    continue;
+                }
+                colorizerVariants++;
+
+                String type = variant.has("type") ? variant.get("type").getAsString() : null;
+                if (!"assortedlib:specification".equals(type)) {
+                    wrong.add(id.getPath() + " draws " + modelId + " as " + (type == null ? "a plain variant" : type));
+                }
+            }
+
+            if (colorizerVariants == 0) {
+                wrong.add(id.getPath() + " has no colorizer model in its blockstate");
+            }
+            checked++;
+        }
+
+        helper.assertTrue(checked > 20, "only " + checked + " colorizer blocks were found to check");
+        helper.assertTrue(wrong.isEmpty(), wrong.size() + " colorizer blockstate(s) cannot draw their stored block: " + String.join("; ", wrong));
         helper.succeed();
     }
 
